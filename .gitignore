@@ -9,3 +9,6 @@ npm-debug.log*
 .idea/
 .vscode/
 *.swp
+
+# Generated files
+portfolio-backend/portfolio.db
