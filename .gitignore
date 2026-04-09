@@ -1,0 +1,11 @@
+# Root level ignores
+.DS_Store
+npm-debug.log*
+
+# Environment files
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp

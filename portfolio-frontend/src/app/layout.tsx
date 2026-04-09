@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import ThemeProviderWrapper from "@/components/ThemeProviderWrapper";
+import { Container } from "@mui/material";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
+
+export const metadata: Metadata = {
+  title: "Portfolio Tracker",
+  description: "Portfolio Investment Tracker Dashboard",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={inter.variable}>
+      <body>
+        <ThemeProviderWrapper>
+          <Container maxWidth="lg" sx={{ py: 4 }}>
+            {children}
+          </Container>
+        </ThemeProviderWrapper>
+      </body>
+    </html>
+  );
+}

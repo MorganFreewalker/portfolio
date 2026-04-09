@@ -1,0 +1,413 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/api/v1/crypto/{symbol}": {
+      "get": {
+        "description": "Get crypto asset price from Binance",
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "getCrypto",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "The crypto symbol",
+            "name": "Symbol",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/CryptoPriceResponse"
+          },
+          "400": {
+            "$ref": "#/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/responses/ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio": {
+      "get": {
+        "description": "Get portfolio summary with all assets",
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "getPortfolio",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/PortfolioResponse"
+          },
+          "500": {
+            "$ref": "#/responses/ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/v1/securities": {
+      "get": {
+        "description": "Get list of all securities",
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "getSecurities",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/SecuritiesResponse"
+          },
+          "500": {
+            "$ref": "#/responses/ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/v1/sync/assets": {
+      "post": {
+        "description": "Sync assets from MOEX",
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "syncAssets",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/SyncResponse"
+          },
+          "500": {
+            "$ref": "#/responses/ErrorResponse"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Asset": {
+      "type": "object",
+      "properties": {
+        "averagePrice": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "AveragePrice"
+        },
+        "bondCouponValue": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "BondCouponValue"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "marketPrice": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "MarketPrice"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "Quantity"
+        },
+        "ticker": {
+          "type": "string",
+          "x-go-name": "Ticker"
+        },
+        "type": {
+          "type": "string",
+          "x-go-name": "Type"
+        }
+      },
+      "x-go-package": "portfolio-backend/internal/api"
+    },
+    "Portfolio": {
+      "type": "object",
+      "properties": {
+        "assetCount": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "AssetCount"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Asset"
+          },
+          "x-go-name": "Assets"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "lastSyncAt": {
+          "type": "string",
+          "x-go-name": "LastSyncAt"
+        },
+        "totalBalance": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "TotalBalance"
+        },
+        "totalCostBasis": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "TotalCostBasis"
+        },
+        "totalPnL": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "TotalPnL"
+        },
+        "totalPnLPercent": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "TotalPnLPercent"
+        }
+      },
+      "x-go-package": "portfolio-backend/internal/api"
+    },
+    "Security": {
+      "type": "object",
+      "properties": {
+        "averagePrice": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "AveragePrice"
+        },
+        "bondCouponValue": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "BondCouponValue"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "marketPrice": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "MarketPrice"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "Quantity"
+        },
+        "ticker": {
+          "type": "string",
+          "x-go-name": "Ticker"
+        },
+        "type": {
+          "type": "string",
+          "x-go-name": "Type"
+        }
+      },
+      "x-go-package": "portfolio-backend/internal/api"
+    }
+  },
+  "responses": {
+    "Asset": {
+      "description": "",
+      "headers": {
+        "averagePrice": {
+          "type": "number",
+          "format": "double"
+        },
+        "bondCouponValue": {
+          "type": "number",
+          "format": "double"
+        },
+        "id": {
+          "type": "string"
+        },
+        "marketPrice": {
+          "type": "number",
+          "format": "double"
+        },
+        "name": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "ticker": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "CryptoPriceResponse": {
+      "description": "",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number",
+                "format": "double",
+                "x-go-name": "Price"
+              },
+              "symbol": {
+                "type": "string",
+                "x-go-name": "Symbol"
+              }
+            },
+            "x-go-name": "Data"
+          }
+        }
+      }
+    },
+    "ErrorResponse": {
+      "description": "",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "x-go-name": "Message"
+          }
+        }
+      }
+    },
+    "Portfolio": {
+      "description": "",
+      "headers": {
+        "assetCount": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Asset"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "lastSyncAt": {
+          "type": "string"
+        },
+        "totalBalance": {
+          "type": "number",
+          "format": "double"
+        },
+        "totalCostBasis": {
+          "type": "number",
+          "format": "double"
+        },
+        "totalPnL": {
+          "type": "number",
+          "format": "double"
+        },
+        "totalPnLPercent": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "PortfolioResponse": {
+      "description": "",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "portfolio": {
+                "$ref": "#/definitions/Portfolio"
+              }
+            },
+            "x-go-name": "Data"
+          }
+        }
+      }
+    },
+    "SecuritiesResponse": {
+      "description": "",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/Security"
+        }
+      }
+    },
+    "Security": {
+      "description": "",
+      "headers": {
+        "averagePrice": {
+          "type": "number",
+          "format": "double"
+        },
+        "bondCouponValue": {
+          "type": "number",
+          "format": "double"
+        },
+        "id": {
+          "type": "string"
+        },
+        "marketPrice": {
+          "type": "number",
+          "format": "double"
+        },
+        "name": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "ticker": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "SyncResponse": {
+      "description": "",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "x-go-name": "Errors"
+              },
+              "success": {
+                "type": "boolean",
+                "x-go-name": "Success"
+              },
+              "syncedCount": {
+                "type": "integer",
+                "format": "int64",
+                "x-go-name": "SyncedCount"
+              }
+            },
+            "x-go-name": "Data"
+          }
+        }
+      }
+    }
+  }
+}
