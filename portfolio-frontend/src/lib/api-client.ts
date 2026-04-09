@@ -53,4 +53,41 @@ export const portfolioApi = {
     const data = await response.json();
     return data.data.price;
   },
+
+  async createAsset(ticker: string, name: string, type: string, quantity: number, averagePrice: number) {
+    const response = await fetch(`${API_BASE_URL}/api/v1/asset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker, name, type, quantity, averagePrice }),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to create asset: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data.asset;
+  },
+
+  async updateAsset(ticker: string, fields: Record<string, any>) {
+    const response = await fetch(`${API_BASE_URL}/api/v1/asset/${ticker}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker, fields }),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to update asset: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data.asset;
+  },
+
+  async deleteAsset(ticker: string) {
+    const response = await fetch(`${API_BASE_URL}/api/v1/asset/${ticker}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to delete asset: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data.success;
+  },
 };

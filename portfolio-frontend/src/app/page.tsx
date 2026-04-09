@@ -116,7 +116,7 @@ export default function PortfolioPage() {
             <Typography variant="h5" fontWeight={600} mb={2}>
               Assets
             </Typography>
-            <AssetTable assets={portfolio.assets} />
+             <AssetTable assets={portfolio.assets} onSync={handleSync} />
           </Grid>
         </Grid>
       </Box>
