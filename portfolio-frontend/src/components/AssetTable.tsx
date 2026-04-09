@@ -12,8 +12,13 @@ import Typography from '@mui/material/Typography';
 import Chip from '@mui/material/Chip';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import {
+  Dialog, DialogActions, DialogContent, DialogTitle,
+  Stack, Box, TextField, FormControl, InputLabel, Select, MenuItem
+} from '@mui/material';
 import { formatCurrencyWithConversion } from '@/lib/utils';
 import { Asset } from '@/domain/types/portfolio.types';
 import { portfolioApi } from '@/lib/api-client';
@@ -30,6 +35,14 @@ const columnLabels: Record<string, string> = {
   actions: 'Действия',
 };
 
+interface AssetForm {
+  ticker: string;
+  name: string;
+  type: string;
+  quantity: number;
+  averagePrice: number;
+}
+
 interface AssetTableProps {
   assets: Asset[];
   onSync: () => void;
@@ -38,6 +51,14 @@ interface AssetTableProps {
 export default function AssetTable({ assets, onSync }: AssetTableProps) {
   const [sortField, setSortField] = useState('value');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [newAsset, setNewAsset] = useState<AssetForm>({
+    ticker: '',
+    name: '',
+    type: 'STOCK',
+    quantity: 0,
+    averagePrice: 0,
+  });
 
   const sortedAssets = useMemo(() => {
     const sorted = [...assets];
@@ -55,16 +76,16 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
     } else if (sortField === 'marketPrice') {
       sorted.sort((a, b) => sortDirection === 'asc' ? a.marketPrice - b.marketPrice : b.marketPrice - a.marketPrice);
     } else if (sortField === 'value') {
-      sorted.sort((a, b) => sortDirection === 'asc' 
-        ? a.marketPrice * a.quantity - b.marketPrice * b.quantity 
+      sorted.sort((a, b) => sortDirection === 'asc'
+        ? a.marketPrice * a.quantity - b.marketPrice * b.quantity
         : b.marketPrice * b.quantity - a.marketPrice * a.quantity);
-     } else if (sortField === 'pnl') {
-       sorted.sort((a, b) => {
-         const pnlA = a.marketPrice * a.quantity - a.averagePrice * a.quantity;
-         const pnlB = b.marketPrice * b.quantity - b.averagePrice * b.quantity;
-         return sortDirection === 'asc' ? pnlA - pnlB : pnlB - pnlA;
-       });
-     }
+    } else if (sortField === 'pnl') {
+      sorted.sort((a, b) => {
+        const pnlA = a.marketPrice * a.quantity - a.averagePrice * a.quantity;
+        const pnlB = b.marketPrice * b.quantity - b.averagePrice * b.quantity;
+        return sortDirection === 'asc' ? pnlA - pnlB : pnlB - pnlA;
+      });
+    }
 
     return sorted;
   }, [assets, sortField, sortDirection]);
@@ -89,14 +110,41 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
     }
   };
 
+  const handleAddAsset = async () => {
+    if (!newAsset.ticker || !newAsset.name || !newAsset.type) {
+      alert('Пожалуйста, заполните все обязательные поля');
+      return;
+    }
+    try {
+      await portfolioApi.createAsset(
+        newAsset.ticker,
+        newAsset.name,
+        newAsset.type,
+        newAsset.quantity,
+        newAsset.averagePrice
+      );
+      setShowAddDialog(false);
+      setNewAsset({ ticker: '', name: '', type: 'STOCK', quantity: 0, averagePrice: 0 });
+      onSync();
+    } catch (error) {
+      alert(`Ошибка добавления актива: ${error}`);
+    }
+  };
+
+  const assetTypes = [
+    { value: 'STOCK', label: 'Акция (STOCK)' },
+    { value: 'BOND', label: 'Облигация (BOND)' },
+    { value: 'CRYPTO', label: 'Крипто (CRYPTO)' },
+  ];
+
   const formatAssetValue = (asset: Asset): string => {
-    return asset.currency === 'USD' 
+    return asset.currency === 'USD'
       ? formatCurrencyWithConversion(asset.marketPrice * asset.quantity, 'USD')
       : formatCurrencyWithConversion(asset.marketPrice * asset.quantity, 'RUB');
   };
 
   const formatAssetPrice = (asset: Asset, price: number): string => {
-    return asset.currency === 'USD' 
+    return asset.currency === 'USD'
       ? formatCurrencyWithConversion(price, 'USD')
       : formatCurrencyWithConversion(price, 'RUB');
   };
@@ -111,6 +159,74 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
 
   return (
     <TableContainer component={Paper}>
+      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, p: 2 }}>
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<AddIcon />}
+          onClick={() => setShowAddDialog(true)}
+        >
+          Добавить актив
+        </Button>
+      </Stack>
+      <Dialog open={showAddDialog} onClose={() => setShowAddDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Добавить новый актив</DialogTitle>
+        <DialogContent>
+          <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <TextField
+              label="Тикер (обязательно)"
+              variant="outlined"
+              value={newAsset.ticker}
+              onChange={(e) => setNewAsset({ ...newAsset, ticker: e.target.value })}
+              fullWidth
+            />
+            <TextField
+              label="Название (обязательно)"
+              variant="outlined"
+              value={newAsset.name}
+              onChange={(e) => setNewAsset({ ...newAsset, name: e.target.value })}
+              fullWidth
+            />
+            <FormControl fullWidth>
+              <InputLabel id="asset-type-label">Тип актива</InputLabel>
+              <Select
+                labelId="asset-type-label"
+                value={newAsset.type}
+                label="Тип актива"
+                onChange={(e) => setNewAsset({ ...newAsset, type: e.target.value as string })}
+              >
+                {assetTypes.map((type) => (
+                  <MenuItem key={type.value} value={type.value}>
+                    {type.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <TextField
+              label="Количество"
+              type="number"
+              variant="outlined"
+              value={newAsset.quantity}
+              onChange={(e) => setNewAsset({ ...newAsset, quantity: parseFloat(e.target.value) || 0 })}
+              fullWidth
+            />
+            <TextField
+              label="Средняя цена"
+              type="number"
+              variant="outlined"
+              value={newAsset.averagePrice}
+              onChange={(e) => setNewAsset({ ...newAsset, averagePrice: parseFloat(e.target.value) || 0 })}
+              fullWidth
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowAddDialog(false)}>Отмена</Button>
+          <Button onClick={handleAddAsset} variant="contained" color="primary">
+            Добавить
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Table sx={{ minWidth: 800 }} aria-label="asset table">
         <TableHead>
           <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
@@ -175,15 +291,15 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
                   {formatCurrencyWithConversion(pnl, asset.currency === 'USD' ? 'USD' : 'RUB')} ({pnlPercent.toFixed(2)}%)
                 </TableCell>
                 <TableCell align="center">
-                  <IconButton 
-                    size="small" 
+                  <IconButton
+                    size="small"
                     color="primary"
                     onClick={() => alert(`Редактирование ${asset.ticker} - реализовать диалог`)}
                   >
                     <EditIcon fontSize="small" />
                   </IconButton>
-                  <IconButton 
-                    size="small" 
+                  <IconButton
+                    size="small"
                     color="error"
                     onClick={() => handleDelete(asset.ticker)}
                   >
@@ -197,7 +313,7 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
             <TableRow>
               <TableCell colSpan={9} align="center">
                 <Typography variant="body1" color="textSecondary">
-                   Активы не найдены. Нажмите &quot;Синхронизировать&quot; для заполнения портфеля.
+                  Активы не найдены. Нажмите &quot;Синхронизировать&quot; для заполнения портфеля.
                 </Typography>
               </TableCell>
             </TableRow>
