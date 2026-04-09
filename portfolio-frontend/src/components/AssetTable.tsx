@@ -58,11 +58,13 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
       sorted.sort((a, b) => sortDirection === 'asc' 
         ? a.marketPrice * a.quantity - b.marketPrice * b.quantity 
         : b.marketPrice * b.quantity - a.marketPrice * a.quantity);
-    } else if (sortField === 'pnl') {
-      const pnlA = a.marketPrice * a.quantity - a.averagePrice * a.quantity;
-      const pnlB = b.marketPrice * b.quantity - b.averagePrice * b.quantity;
-      sorted.sort((a, b) => sortDirection === 'asc' ? pnlA - pnlB : pnlB - pnlA);
-    }
+     } else if (sortField === 'pnl') {
+       sorted.sort((a, b) => {
+         const pnlA = a.marketPrice * a.quantity - a.averagePrice * a.quantity;
+         const pnlB = b.marketPrice * b.quantity - b.averagePrice * b.quantity;
+         return sortDirection === 'asc' ? pnlA - pnlB : pnlB - pnlA;
+       });
+     }
 
     return sorted;
   }, [assets, sortField, sortDirection]);
