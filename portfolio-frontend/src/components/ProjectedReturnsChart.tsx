@@ -18,12 +18,16 @@ import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { portfolioApi } from '@/lib/api-client';
 import { Asset } from '@/domain/types/portfolio.types';
 
+import { Dividend, CouponPayment, AmortizationPayment, DividendsResponse, BondPaymentsResponse } from '@/lib/api-client';
+
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
-interface Dividend {
-  registryclosedate: string;
-  value: number;
-  currencyid: string;
+interface CashFlowEvent {
+  date: string;
+  amount: number;
+  type: 'dividend' | 'coupon' | 'amortization';
+  ticker: string;
+  quantity: number;
 }
 
 const formatCurrency = (value: number, currency: string) => {
@@ -40,38 +44,44 @@ interface ProjectedReturnsChartProps {
 
 const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets }) => {
   const [dividendsData, setDividendsData] = useState<Record<string, Dividend[]>>({});
+  const [bondPaymentsData, setBondPaymentsData] = useState<Record<string, { couponpayments: CouponPayment[]; amortizationpayments: AmortizationPayment[] }>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchDividends = async () => {
+    const fetchData = async () => {
       setLoading(true);
       const dividendsMap: Record<string, Dividend[]> = {};
+      const bondPaymentsMap: Record<string, { couponpayments: CouponPayment[]; amortizationpayments: AmortizationPayment[] }> = {};
       let completed = 0;
       const total = assets.length;
 
       for (const asset of assets) {
-        if (asset.type === 'STOCK' && asset.currency === 'RUB') {
-          try {
-            const response = await fetch(`http://localhost:8080/api/v1/dividends/${asset.ticker}`);
-            if (response.ok) {
-              const data = await response.json();
-              dividendsMap[asset.ticker] = data.data.dividends || [];
-            }
-          } catch (err) {
-            console.warn(`Failed to fetch dividends for ${asset.ticker}:`, err);
+        try {
+          if (asset.type === 'STOCK') {
+            const response = await portfolioApi.getDividends(asset.ticker);
+            dividendsMap[asset.ticker] = response.data.dividends || [];
+          } else if (asset.type === 'BOND') {
+            const response = await portfolioApi.getBondPayments(asset.ticker);
+            bondPaymentsMap[asset.ticker] = {
+              couponpayments: response.data.couponpayments || [],
+              amortizationpayments: response.data.amortizationpayments || [],
+            };
           }
+        } catch (err) {
+          console.warn(`Failed to fetch data for ${asset.ticker}:`, err);
         }
         completed++;
         if (completed === total) {
           setDividendsData(dividendsMap);
+          setBondPaymentsData(bondPaymentsMap);
           setLoading(false);
         }
       }
     };
 
     if (assets.length > 0) {
-      fetchDividends();
+      fetchData();
     } else {
       setLoading(false);
     }
@@ -87,37 +97,37 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
 
     const years = 5;
     const currentBalance = assets.reduce((sum, a) => sum + a.marketPrice * a.quantity, 0);
-    
-    let projectedDividendIncome = 0;
 
+    let annualDividendIncome = 0;
     for (const asset of assets) {
-      if (asset.type === 'STOCK' && asset.currency === 'RUB') {
-        const recentDividends = dividendsData[asset.ticker] || [];
-        if (recentDividends.length > 0) {
-          const latestDividend = recentDividends[recentDividends.length - 1];
-          projectedDividendIncome += latestDividend.value * asset.quantity;
+      if (asset.type === 'STOCK') {
+        const dividends = dividendsData[asset.ticker] || [];
+        if (dividends.length > 0) {
+          const sortedDividends = [...dividends].sort((a, b) => 
+            new Date(b.registryclosedate).getTime() - new Date(a.registryclosedate).getTime()
+          );
+          annualDividendIncome += sortedDividends[0].value * asset.quantity;
         }
       }
     }
 
-    const baseGrowthRate = 0.07;
-    
-    const dataPoints: { period: string; base: number; withDividends: number }[] = [];
+    const dataPoints: { year: number; period: string; base: number; withFlows: number }[] = [];
     
     let baseValue = currentBalance;
-    let withDividendsValue = currentBalance;
-    
+    let withFlowsValue = currentBalance;
+
     for (let year = 0; year <= years; year++) {
+      const yearLabel = year === 0 ? 'Текущий' : `Год ${year}`;
+      
       if (year > 0) {
-        baseValue *= 1 + baseGrowthRate;
-        withDividendsValue += projectedDividendIncome;
-        withDividendsValue *= 1 + baseGrowthRate;
+        withFlowsValue += annualDividendIncome;
       }
       
       dataPoints.push({
-        period: `Год ${year}`,
+        year,
+        period: yearLabel,
         base: baseValue,
-        withDividends: withDividendsValue,
+        withFlows: withFlowsValue,
       });
     }
 
@@ -125,7 +135,7 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
       labels: dataPoints.map((point) => point.period),
       datasets: [
         {
-          label: 'Базовый рост (7% годовых)',
+          label: 'Текущий баланс',
           data: dataPoints.map((point) => point.base),
           borderColor: '#1976d2',
           backgroundColor: 'rgba(25, 118, 210, 0.1)',
@@ -136,8 +146,8 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
           pointHoverRadius: 6,
         },
         {
-          label: 'С дивидендами',
-          data: dataPoints.map((point) => point.withDividends),
+          label: 'С реинвестицией дивидендов',
+          data: dataPoints.map((point) => point.withFlows),
           borderColor: '#4caf50',
           backgroundColor: 'rgba(76, 175, 80, 0.1)',
           borderWidth: 2,
@@ -146,9 +156,9 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
           pointRadius: 4,
           pointHoverRadius: 6,
         },
-      ],
-    };
-  }, [assets, dividendsData]);
+       ],
+     };
+   }, [assets, dividendsData]);
 
   const options = {
     responsive: true,
@@ -162,6 +172,28 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
         text: 'Прогнозируемая доходность портфеля',
         font: {
           size: 16,
+        },
+      },
+      tooltip: {
+        callbacks: {
+          label: function(context: any) {
+            const currentBalance = assets.reduce((sum, a) => sum + a.marketPrice * a.quantity, 0);
+            const years = 5;
+            let annualDividendIncome = 0;
+            for (const asset of assets) {
+              if (asset.type === 'STOCK') {
+                const dividends = dividendsData[asset.ticker] || [];
+                if (dividends.length > 0) {
+                  const sortedDividends = [...dividends].sort((a, b) => 
+                    new Date(b.registryclosedate).getTime() - new Date(a.registryclosedate).getTime()
+                  );
+                  annualDividendIncome += sortedDividends[0].value * asset.quantity;
+                }
+              }
+            }
+            const projectedValue = currentBalance + annualDividendIncome * years;
+            return `${context.dataset.label}: ${formatCurrency(context.raw, 'RUB')} | Ожидаемые дивиденды: ${formatCurrency(annualDividendIncome, 'RUB')}/год`;
+          },
         },
       },
     },
@@ -189,26 +221,23 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
     );
   }
 
-  if (error) {
-    return (
-      <Alert severity="error" sx={{ mt: 2 }}>
-        {error}
-      </Alert>
-    );
-  }
-
   const currentBalance = assets.reduce((sum, a) => sum + a.marketPrice * a.quantity, 0);
   const projectedValue = chartData.datasets[1]?.data[5] || 0;
-  const totalDividendIncome = assets.reduce((sum, a) => {
-    if (a.type === 'STOCK' && a.currency === 'RUB') {
-      const recentDividends = dividendsData[a.ticker] || [];
-      if (recentDividends.length > 0) {
-        const latestDividend = recentDividends[recentDividends.length - 1];
-        return sum + latestDividend.value * a.quantity;
+  
+  let annualDividendIncome = 0;
+  for (const asset of assets) {
+    if (asset.type === 'STOCK') {
+      const dividends = dividendsData[asset.ticker] || [];
+      if (dividends.length > 0) {
+        const sortedDividends = [...dividends].sort((a, b) => 
+          new Date(b.registryclosedate).getTime() - new Date(a.registryclosedate).getTime()
+        );
+        annualDividendIncome += sortedDividends[0].value * asset.quantity;
       }
     }
-    return sum;
-  }, 0);
+  }
+
+  const totalExpectedFlows = chartData.datasets[1]?.data[5] - chartData.datasets[0]?.data[5] || 0;
 
   return (
     <Box sx={{ height: '100%' }}>
@@ -221,8 +250,8 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
         </Box>
         <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
           Текущий баланс: <strong>{formatCurrency(currentBalance, 'RUB')}</strong> | 
-          Прогноз на 5 лет: <strong>{formatCurrency(projectedValue, 'RUB')}</strong> | 
-          Ожидаемые дивиденды: <strong>{formatCurrency(totalDividendIncome, 'RUB')}/год</strong>
+          Прогноз с дивидендами (5 лет): <strong>{formatCurrency(projectedValue, 'RUB')}</strong> | 
+          Ожидаемые дивиденды: <strong>{formatCurrency(annualDividendIncome, 'RUB')}/год</strong>
         </Typography>
       </Box>
     </Box>

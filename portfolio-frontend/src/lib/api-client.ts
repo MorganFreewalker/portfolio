@@ -1,6 +1,41 @@
-import { Portfolio, PortfolioResponse, SyncResponse } from '@/domain/types/portfolio.types';
+import { Portfolio, PortfolioResponse, SyncResponse, AnalyticsResponse } from '@/domain/types/portfolio.types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
+export interface Dividend {
+  registryclosedate: string;
+  value: number;
+  currencyid: string;
+}
+
+export interface CouponPayment {
+  registryclosedate: string;
+  paymentdate: string;
+  couponvalue: number;
+  facevalue: number;
+}
+
+export interface AmortizationPayment {
+  registryclosedate: string;
+  paymentdate: string;
+  paymentvalue: number;
+  facevalue: number;
+}
+
+export interface DividendsResponse {
+  data: {
+    ticker: string;
+    dividends: Dividend[];
+  };
+}
+
+export interface BondPaymentsResponse {
+  data: {
+    ticker: string;
+    couponpayments: CouponPayment[];
+    amortizationpayments: AmortizationPayment[];
+  };
+}
 
 export const portfolioApi = {
   async getPortfolio(): Promise<Portfolio> {
@@ -10,6 +45,14 @@ export const portfolioApi = {
     }
     const data: PortfolioResponse = await response.json();
     return data.data.portfolio;
+  },
+
+  async getAnalytics(): Promise<AnalyticsResponse> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/analytics`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch analytics: ${response.statusText}`);
+    }
+    return await response.json();
   },
 
   async syncAssets(): Promise<SyncResponse> {
@@ -89,5 +132,21 @@ export const portfolioApi = {
     }
     const data = await response.json();
     return data.data.success;
+  },
+
+  async getDividends(ticker: string): Promise<DividendsResponse> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/dividends/${ticker}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch dividends: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+
+  async getBondPayments(ticker: string): Promise<BondPaymentsResponse> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/bond-payments/${ticker}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch bond payments: ${response.statusText}`);
+    }
+    return await response.json();
   },
 };

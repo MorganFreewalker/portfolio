@@ -86,3 +86,108 @@ type UpdateAssetUseCase interface {
 type DeleteAssetUseCase interface {
 	Execute(ctx context.Context, id string) error
 }
+
+type Dividend struct {
+	RegistryCloseDate string  `json:"registryclosedate"`
+	Value             float64 `json:"value"`
+	CurrencyID        string  `json:"currencyid"`
+}
+
+type GetDividendsUseCase interface {
+	Execute(ctx context.Context, ticker string) (*DividendsResponse, error)
+}
+
+type DividendsClient interface {
+	GetDividends(ctx context.Context, ticker string) (*DividendsResponse, error)
+}
+
+type DividendsResponse struct {
+	Ticker    string     `json:"ticker"`
+	Dividends []Dividend `json:"dividends"`
+}
+
+type CouponPayment struct {
+	RegistryCloseDate string  `json:"registryclosedate"`
+	PaymentDate       string  `json:"paymentdate"`
+	CouponValue       float64 `json:"couponvalue"`
+	FaceValue         float64 `json:"facevalue"`
+}
+
+type AmortizationPayment struct {
+	RegistryCloseDate string  `json:"registryclosedate"`
+	PaymentDate       string  `json:"paymentdate"`
+	PaymentValue      float64 `json:"paymentvalue"`
+	FaceValue         float64 `json:"facevalue"`
+}
+
+type BondPaymentsResponse struct {
+	CouponPayments       []CouponPayment       `json:"couponpayments"`
+	AmortizationPayments []AmortizationPayment `json:"amortizationpayments"`
+}
+
+type GetBondPaymentsUseCase interface {
+	Execute(ctx context.Context, ticker string, from, till string) (*BondPaymentsResponse, error)
+}
+
+type BondPaymentsClient interface {
+	GetBondPayments(ticker string, from, till string) (*BondPaymentsResponse, error)
+}
+
+// RiskMetrics represents portfolio risk analysis
+type RiskMetrics struct {
+	StandardDeviation   float64 `json:"standard_deviation"`
+	EstimatedVolatility float64 `json:"estimated_volatility"`
+	RiskLevel           string  `json:"risk_level"`
+	MaximumDrawdown     float64 `json:"maximum_drawdown"`
+	SharpeRatio         float64 `json:"sharpe_ratio"`
+	Beta                float64 `json:"beta"`
+	Alpha               float64 `json:"alpha"`
+	SortinoRatio        float64 `json:"sortino_ratio"`
+}
+
+// SectorMetrics represents sector allocation analysis
+type SectorMetrics struct {
+	Sectors         []SectorAllocation `json:"sectors"`
+	TopSector       string             `json:"top_sector"`
+	TopSectorWeight float64            `json:"top_sector_weight"`
+}
+
+type SectorAllocation struct {
+	Sector     string  `json:"sector"`
+	Weight     float64 `json:"weight"`
+	Value      float64 `json:"value"`
+	AssetCount int     `json:"asset_count"`
+}
+
+// DividendMetrics represents dividend income analysis
+type DividendMetrics struct {
+	AnnualDividendYield  float64      `json:"annual_dividend_yield"`
+	AnnualDividendIncome float64      `json:"annual_dividend_income"`
+	ExDividends          []ExDividend `json:"upcoming_dividends"`
+}
+
+type ExDividend struct {
+	Ticker          string  `json:"ticker"`
+	PaymentDate     string  `json:"payment_date"`
+	Amount          float64 `json:"amount"`
+	Currency        string  `json:"currency"`
+	Yield           float64 `json:"yield"`
+	AnnualizedYield float64 `json:"annualized_yield"`
+}
+
+// TrendMetrics represents technical analysis indicators
+type TrendMetrics struct {
+	SMA20  float64 `json:"sma20"`
+	SMA50  float64 `json:"sma50"`
+	SMA200 float64 `json:"sma200"`
+	RSI14  float64 `json:"rsi14"`
+	MACD   float64 `json:"macd"`
+}
+
+// PortfolioAnalyticsService interface
+type PortfolioAnalyticsService interface {
+	CalculateRiskMetrics(ctx context.Context, portfolio *Portfolio) (*RiskMetrics, error)
+	CalculateSectorMetrics(portfolio *Portfolio) *SectorMetrics
+	CalculateDividendMetrics(ctx context.Context, portfolio *Portfolio, client DividendsClient) (*DividendMetrics, error)
+	CalculateTrendMetrics(ctx context.Context, portfolio *Portfolio) (*TrendMetrics, error)
+}

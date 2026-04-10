@@ -32,15 +32,22 @@ func main() {
 	moexCli := moex.NewMOEXClient()
 	assetEnricher := usecases.NewAssetEnricherService()
 
+	getHistoricalUC := usecases.NewGetHistoricalPricesUseCase(moexCli)
+	marketBenchmark := usecases.NewMarketBenchmarkService()
+	portfolioAnalytics := usecases.NewPortfolioAnalytics(assetRepo, getHistoricalUC, marketBenchmark)
+
 	handler := api.NewHandler(
 		usecases.NewGetPortfolioUseCase(assetRepo, binanceCli, moexCli, assetEnricher),
 		usecases.NewSyncAssetsUseCase(assetRepo, moexCli, assetEnricher),
 		usecases.NewGetSecuritiesInfoUseCase(moexCli, binanceCli, assetEnricher),
-		usecases.NewGetHistoricalPricesUseCase(moexCli),
+		getHistoricalUC,
+		usecases.NewGetDividendsUseCase(moexCli),
+		usecases.NewGetBondPaymentsUseCase(moexCli),
 		usecases.NewCreateAssetUseCase(assetRepo, assetEnricher),
 		usecases.NewUpdateAssetUseCase(assetRepo, assetEnricher),
 		usecases.NewDeleteAssetUseCase(assetRepo),
 		binanceCli,
+		portfolioAnalytics,
 	)
 
 	fmt.Println("Server starting on :8080...")

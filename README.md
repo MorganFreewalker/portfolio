@@ -79,7 +79,8 @@ This project follows **Domain-Driven Design (DDD)** with **Clean Architecture** 
 - ✅ **Predictions**: Projected income with confidence intervals
 - ✅ **Asset table**: Ticker, quantity, average price, market price, current PnL
 - ✅ **Real-time sync**: Click "Sync Now" to fetch current prices from MOEX
-- ✅ **Clean API**: RESTful endpoints with Swagger docs
+ - ✅ **Clean API**: RESTful endpoints with Swagger docs
+ - ✅ **Dividends tracking**: Fetch dividends from MOEX for portfolio assets
 
 ## Getting Started
 
@@ -130,6 +131,7 @@ Frontend runs on `http://localhost:3000`
 | POST | `/api/v1/sync/assets` | Sync asset prices from MOEX |
 | GET | `/api/v1/securities` | Get list of all securities |
 | GET | `/api/v1/crypto/{symbol}` | Get crypto price from Binance |
+| GET | `/api/v1/dividends/{ticker}` | Get dividends from MOEX for a ticker |
 
 ## Project Structure
 
@@ -143,12 +145,13 @@ internal/
 ├── domain/                # Business logic layer
 │   ├── models.go          # Asset, Portfolio entities
 │   └── usecases/          # Use case interfaces
-│       ├── get-portfolio.go
-│       ├── sync-assets.go
-│       ├── create-asset.go
-│       ├── update-asset.go
-│       ├── delete-asset.go
-│       └── get-securities-info.go
+ │       ├── get-portfolio.go
+ │       ├── sync-assets.go
+ │       ├── create-asset.go
+ │       ├── update-asset.go
+ │       ├── delete-asset.go
+ │       ├── get-securities-info.go
+ │       └── get-dividends.go
 ├── persistence/           # Database layer
 │   └── sqlite.go          # GORM SQLite implementation
 └── clients/               # External API clients

@@ -39,6 +39,53 @@ type moexRow struct {
 	PREVPRICE string `xml:"PREVPRICE,attr"`
 }
 
+type candleRow struct {
+	START  string `xml:"START,attr"`
+	OPEN   string `xml:"OPEN,attr"`
+	CLOSE  string `xml:"CLOSE,attr"`
+	HIGH   string `xml:"HIGH,attr"`
+	LOW    string `xml:"LOW,attr"`
+	VOLUME string `xml:"VOLUME,attr"`
+	VALUE  string `xml:"VALUE,attr"`
+	SECID  string `xml:"SECID,attr"`
+}
+
+type dividendRow struct {
+	SECID             string `xml:"secid,attr"`
+	ISIN              string `xml:"isin,attr"`
+	REGISTRYCLOSEDATE string `xml:"registryclosedate,attr"`
+	VALUE             string `xml:"value,attr"`
+	CURRENCYID        string `xml:"currencyid,attr"`
+}
+
+type dividendsRows struct {
+	Row []dividendRow `xml:"row"`
+}
+
+type dividendsMetadata struct {
+	Columns columns `xml:"columns"`
+}
+
+type columns struct {
+	Column []column `xml:"column"`
+}
+
+type column struct {
+	Name string `xml:"name,attr"`
+	Type string `xml:"type,attr"`
+}
+
+type dividendsData struct {
+	ID       string            `xml:"id,attr"`
+	Metadata dividendsMetadata `xml:"metadata"`
+	Rows     dividendsRows     `xml:"rows"`
+}
+
+type dividendsResponse struct {
+	XMLName xml.Name        `xml:"document"`
+	Data    []dividendsData `xml:"data"`
+}
+
 func (c *MOEXClient) FetchPrice(ctx context.Context, ticker string, assetType domain.AssetType) (float64, error) {
 	var endpoint string
 	switch assetType {
@@ -102,12 +149,50 @@ func (c *MOEXClient) FetchPrice(ctx context.Context, ticker string, assetType do
 	return 0, fmt.Errorf("ticker %s not found", ticker)
 }
 
+func (c *MOEXClient) GetDividends(ctx context.Context, ticker string) (*domain.DividendsResponse, error) {
+	endpoint := fmt.Sprintf("/securities/%s/dividends.xml", ticker)
+	url := fmt.Sprintf("%s%s?iss.meta=off", c.baseURL, endpoint)
 
-func (c *MOEXClient) parseXMLToObjects(resp *http.Response, v *moexReponse) error {
-	var response moexReponse
-	if err := xml.NewDecoder(resp.Body).Decode(&response); err != nil {
-		return err
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	*v = response
-	return nil
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch dividends: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("MOEX API error: %s", resp.Status)
+	}
+
+	var response dividendsResponse
+	if err := xml.NewDecoder(resp.Body).Decode(&response); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	var dividends []domain.Dividend
+	for _, dataElement := range response.Data {
+		if dataElement.ID == "dividends" {
+			for _, row := range dataElement.Rows.Row {
+				var value float64
+				if _, err := fmt.Sscanf(row.VALUE, "%f", &value); err != nil {
+					continue
+				}
+				dividends = append(dividends, domain.Dividend{
+					RegistryCloseDate: row.REGISTRYCLOSEDATE,
+					Value:             value,
+					CurrencyID:        row.CURRENCYID,
+				})
+			}
+			break
+		}
+	}
+
+	return &domain.DividendsResponse{
+		Ticker:    ticker,
+		Dividends: dividends,
+	}, nil
 }

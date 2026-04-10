@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -57,14 +58,17 @@ type Asset struct {
 }
 
 type Handler struct {
-	getPortfolioUC  *usecases.GetPortfolioUseCase
-	syncAssetsUC    *usecases.SyncAssetsUseCase
-	getSecuritiesUC *usecases.GetSecuritiesInfoUseCase
-	getHistoricalUC *usecases.GetHistoricalPricesUseCase
-	createAssetUC   *usecases.CreateAssetUseCase
-	updateAssetUC   *usecases.UpdateAssetUseCase
-	deleteAssetUC   *usecases.DeleteAssetUseCase
-	binanceCli      domain.CryptoClient
+	getPortfolioUC     *usecases.GetPortfolioUseCase
+	syncAssetsUC       *usecases.SyncAssetsUseCase
+	getSecuritiesUC    *usecases.GetSecuritiesInfoUseCase
+	getHistoricalUC    *usecases.GetHistoricalPricesUseCase
+	getDividendsUC     *usecases.GetDividendsUseCase
+	getBondPaymentsUC  *usecases.GetBondPaymentsUseCase
+	createAssetUC      *usecases.CreateAssetUseCase
+	updateAssetUC      *usecases.UpdateAssetUseCase
+	deleteAssetUC      *usecases.DeleteAssetUseCase
+	binanceCli         domain.CryptoClient
+	portfolioAnalytics *usecases.PortfolioAnalytics
 }
 
 func NewHandler(
@@ -72,20 +76,26 @@ func NewHandler(
 	syncAssetsUC *usecases.SyncAssetsUseCase,
 	getSecuritiesUC *usecases.GetSecuritiesInfoUseCase,
 	getHistoricalUC *usecases.GetHistoricalPricesUseCase,
+	getDividendsUC *usecases.GetDividendsUseCase,
+	getBondPaymentsUC *usecases.GetBondPaymentsUseCase,
 	createAssetUC *usecases.CreateAssetUseCase,
 	updateAssetUC *usecases.UpdateAssetUseCase,
 	deleteAssetUC *usecases.DeleteAssetUseCase,
 	binanceCli domain.CryptoClient,
+	portfolioAnalytics *usecases.PortfolioAnalytics,
 ) *Handler {
 	return &Handler{
-		getPortfolioUC:  getPortfolioUC,
-		syncAssetsUC:    syncAssetsUC,
-		getSecuritiesUC: getSecuritiesUC,
-		getHistoricalUC: getHistoricalUC,
-		createAssetUC:   createAssetUC,
-		updateAssetUC:   updateAssetUC,
-		deleteAssetUC:   deleteAssetUC,
-		binanceCli:      binanceCli,
+		getPortfolioUC:     getPortfolioUC,
+		syncAssetsUC:       syncAssetsUC,
+		getSecuritiesUC:    getSecuritiesUC,
+		getHistoricalUC:    getHistoricalUC,
+		getDividendsUC:     getDividendsUC,
+		getBondPaymentsUC:  getBondPaymentsUC,
+		createAssetUC:      createAssetUC,
+		updateAssetUC:      updateAssetUC,
+		deleteAssetUC:      deleteAssetUC,
+		binanceCli:         binanceCli,
+		portfolioAnalytics: portfolioAnalytics,
 	}
 }
 
@@ -106,9 +116,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	router.HandleFunc("/api/v1/securities", h.getSecurities).Methods(http.MethodGet)
 	router.HandleFunc("/api/v1/crypto/{symbol}", h.getCrypto).Methods(http.MethodGet)
 	router.HandleFunc("/api/v1/historical/{ticker}", h.getHistorical).Methods(http.MethodGet)
+	router.HandleFunc("/api/v1/dividends/{ticker}", h.getDividends).Methods(http.MethodGet)
+	router.HandleFunc("/api/v1/bond-payments/{ticker}", h.getBondPayments).Methods(http.MethodGet)
 	router.HandleFunc("/api/v1/asset", h.createAsset).Methods(http.MethodPost)
 	router.HandleFunc("/api/v1/asset/{ticker}", h.updateAsset).Methods(http.MethodPut)
 	router.HandleFunc("/api/v1/asset/{ticker}", h.deleteAsset).Methods(http.MethodDelete)
+	router.HandleFunc("/api/v1/analytics", h.getAnalytics).Methods(http.MethodGet)
 
 	router.ServeHTTP(w, r)
 }
@@ -382,6 +395,100 @@ func (h *Handler) deleteAsset(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"data": map[string]interface{}{
 			"success": true,
+		},
+	})
+}
+
+func (h *Handler) getDividends(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	ticker := vars["ticker"]
+
+	ctx := context.Background()
+	response, err := h.getDividendsUC.Execute(ctx, ticker)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"data": map[string]interface{}{
+			"ticker":    response.Ticker,
+			"dividends": response.Dividends,
+		},
+	})
+}
+
+func (h *Handler) getBondPayments(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	ticker := vars["ticker"]
+
+	from := r.URL.Query().Get("from")
+	till := r.URL.Query().Get("till")
+
+	ctx := context.Background()
+	response, err := h.getBondPaymentsUC.Execute(ctx, ticker, from, till)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"data": map[string]interface{}{
+			"ticker":               ticker,
+			"couponpayments":       response.CouponPayments,
+			"amortizationpayments": response.AmortizationPayments,
+		},
+	})
+}
+
+func (h *Handler) getAnalytics(w http.ResponseWriter, r *http.Request) {
+	if h.portfolioAnalytics == nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotImplemented)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": "Analytics service not configured",
+		})
+		return
+	}
+
+	ctx := context.Background()
+	portfolio, err := h.getPortfolioUC.Execute(ctx)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	riskMetrics, err := h.portfolioAnalytics.CalculateRiskMetrics(ctx, portfolio)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": fmt.Sprintf("failed to calculate risk metrics: %v", err),
+		})
+		return
+	}
+
+	sectorMetrics := h.portfolioAnalytics.CalculateSectorMetrics(portfolio)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"data": map[string]interface{}{
+			"risk_metrics":   riskMetrics,
+			"sector_metrics": sectorMetrics,
 		},
 	})
 }
