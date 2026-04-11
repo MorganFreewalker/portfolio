@@ -37,6 +37,19 @@ type Asset struct {
 	ShortName       string
 }
 
+type TickerInfo struct {
+	SecID          string
+	ShortName      string
+	RegNumber      string
+	Name           string
+	ISIN           string
+	IsTraded       bool
+	EmitentTitle   string
+	Type           string
+	Group          string
+	PrimaryBoardID string
+}
+
 type Portfolio struct {
 	ID              string
 	Assets          []Asset
@@ -54,6 +67,10 @@ type CryptoClient interface {
 
 type FiatClient interface {
 	FetchPrice(ctx context.Context, ticker string, assetType AssetType) (float64, error)
+}
+
+type SecuritiesFetcher interface {
+	FetchSecurities(ctx context.Context, query string) ([]Asset, error)
 }
 
 type AssetRepository interface {

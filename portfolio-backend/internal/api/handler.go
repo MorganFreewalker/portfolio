@@ -111,6 +111,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	router := mux.NewRouter()
+	router.HandleFunc("/api/v1/securities/{ticker}", h.getSecurityByTicker).Methods(http.MethodGet)
 	router.HandleFunc("/api/v1/portfolio", h.getPortfolio).Methods(http.MethodGet)
 	router.HandleFunc("/api/v1/sync/assets", h.syncAssets).Methods(http.MethodPost)
 	router.HandleFunc("/api/v1/securities", h.getSecurities).Methods(http.MethodGet)
@@ -194,39 +195,68 @@ func (h *Handler) syncAssets(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) getSecurities(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query().Get("query")
+
 	ctx := context.Background()
-	assets, err := h.getSecuritiesUC.Execute(ctx)
-	if err != nil {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"message": err.Error(),
-		})
-		return
-	}
-
-	securityList := make([]Security, len(assets))
-	for i, a := range assets {
-		securityList[i] = Security{
-			ID:              a.ID,
-			Ticker:          a.Ticker,
-			Name:            a.Name,
-			Type:            string(a.Type),
-			Quantity:        a.Quantity,
-			AveragePrice:    a.AveragePrice,
-			MarketPrice:     a.MarketPrice,
-			Currency:        a.Currency,
-			Sector:          a.Sector,
-			ShortName:       a.ShortName,
-			BondCouponValue: a.BondCouponValue,
-			ISIN:            a.ISIN,
-			Description:     a.Description,
-			Rating:          a.Rating,
+	if query != "" {
+		tickers, err := h.getSecuritiesUC.FetchAllTickers(ctx, query)
+		if err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"message": err.Error(),
+			})
+			return
 		}
-	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(securityList)
+		tickerList := make([]map[string]interface{}, len(tickers))
+		for i, t := range tickers {
+			tickerList[i] = map[string]interface{}{
+				"ticker":    t.SecID,
+				"name":      t.ShortName,
+				"type":      t.Type,
+				"is_traded": t.IsTraded,
+			}
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"tickers": tickerList,
+		})
+	} else {
+		assets, err := h.getSecuritiesUC.Execute(ctx)
+		if err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"message": err.Error(),
+			})
+			return
+		}
+
+		securityList := make([]Security, len(assets))
+		for i, a := range assets {
+			securityList[i] = Security{
+				ID:              a.ID,
+				Ticker:          a.Ticker,
+				Name:            a.Name,
+				Type:            string(a.Type),
+				Quantity:        a.Quantity,
+				AveragePrice:    a.AveragePrice,
+				MarketPrice:     a.MarketPrice,
+				Currency:        a.Currency,
+				Sector:          a.Sector,
+				ShortName:       a.ShortName,
+				BondCouponValue: a.BondCouponValue,
+				ISIN:            a.ISIN,
+				Description:     a.Description,
+				Rating:          a.Rating,
+			}
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(securityList)
+	}
 }
 
 func (h *Handler) getCrypto(w http.ResponseWriter, r *http.Request) {
@@ -490,5 +520,38 @@ func (h *Handler) getAnalytics(w http.ResponseWriter, r *http.Request) {
 			"risk_metrics":   riskMetrics,
 			"sector_metrics": sectorMetrics,
 		},
+	})
+}
+
+func (h *Handler) getSecurityByTicker(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	ticker := vars["ticker"]
+	fmt.Printf("getSecurityByTicker called with ticker: %s\n", ticker)
+
+	assetTypeStr := r.URL.Query().Get("type")
+	assetType := domain.AssetTypeStock
+	if assetTypeStr == "BOND" {
+		assetType = domain.AssetTypeBond
+	} else if assetTypeStr == "CRYPTO" {
+		assetType = domain.AssetTypeCrypto
+	}
+
+	ctx := context.Background()
+	asset, err := h.getSecuritiesUC.FetchAssetInfo(ctx, ticker, assetType)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"ticker":      asset.Ticker,
+		"name":        asset.Name,
+		"type":        string(asset.Type),
+		"marketPrice": asset.MarketPrice,
 	})
 }

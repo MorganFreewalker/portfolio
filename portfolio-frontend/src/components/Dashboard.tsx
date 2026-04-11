@@ -2,12 +2,14 @@
 
 import { Portfolio } from '@/domain/types/portfolio.types';
 import { Box, Typography, Paper } from '@mui/material';
+import { useTranslation } from '@/lib/translation';
 
 interface DashboardProps {
   portfolio: Portfolio;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ portfolio }) => {
+  const { t } = useTranslation();
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -23,14 +25,14 @@ const Dashboard: React.FC<DashboardProps> = ({ portfolio }) => {
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 4 }}>
       <Paper sx={{ p: 3, minWidth: 200 }}>
-        <Typography color="textSecondary" gutterBottom>Total Balance</Typography>
+        <Typography color="textSecondary" gutterBottom>{t('dashboard.totalBalance')}</Typography>
         <Typography variant="h4" fontWeight={600} color="primary">
           {formatCurrency(portfolio.totalBalance)}
         </Typography>
       </Paper>
 
       <Paper sx={{ p: 3, minWidth: 200 }}>
-        <Typography color="textSecondary" gutterBottom>Total PnL</Typography>
+        <Typography color="textSecondary" gutterBottom>{t('dashboard.totalPnL')}</Typography>
         <Typography
           variant="h4"
           fontWeight={600}
@@ -44,14 +46,14 @@ const Dashboard: React.FC<DashboardProps> = ({ portfolio }) => {
       </Paper>
 
       <Paper sx={{ p: 3, minWidth: 200 }}>
-        <Typography color="textSecondary" gutterBottom>Asset Count</Typography>
+        <Typography color="textSecondary" gutterBottom>{t('dashboard.assetCount')}</Typography>
         <Typography variant="h4" fontWeight={600} color="primary">
           {portfolio.assetCount}
         </Typography>
       </Paper>
 
       <Paper sx={{ p: 3, minWidth: 200 }}>
-        <Typography color="textSecondary" gutterBottom>PnL %</Typography>
+        <Typography color="textSecondary" gutterBottom>{t('dashboard.pnlPercent')}</Typography>
         <Typography variant="h4" fontWeight={600} color={portfolio.totalPnLPercent >= 0 ? 'success.main' : 'error.main'}>
           {formatPercent(portfolio.totalPnLPercent)}
         </Typography>

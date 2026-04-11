@@ -2,6 +2,7 @@ package moex
 
 import (
 	"context"
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"net/http"
@@ -195,4 +196,74 @@ func (c *MOEXClient) GetDividends(ctx context.Context, ticker string) (*domain.D
 		Ticker:    ticker,
 		Dividends: dividends,
 	}, nil
+}
+
+func (c *MOEXClient) FetchSecurities(ctx context.Context, query string) ([]domain.Asset, error) {
+	url := "https://iss.moex.com/iss/securities.json"
+	if query != "" {
+		url = url + "?q=" + query
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch securities: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("MOEX API error: %s", resp.Status)
+	}
+
+	var result struct {
+		Securities struct {
+			Columns []string        `json:"columns"`
+			Data    [][]interface{} `json:"data"`
+		} `json:"securities"`
+	}
+
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	var securities []domain.Asset
+	for _, row := range result.Securities.Data {
+		if len(row) < 14 {
+			continue
+		}
+
+		secID := toString(row[0])
+		secName := toString(row[1])
+
+		assetType := domain.AssetTypeStock
+		resultStr := toString(row[10])
+		if resultStr == "exchange_bond" || resultStr == "ofz_bond" || resultStr == "exchange_coupon" || resultStr == "exchange_note" {
+			assetType = domain.AssetTypeBond
+		} else if resultStr == "common_share" || resultStr == "preferred_share" || resultStr == "preferred_share_ld" {
+			assetType = domain.AssetTypeStock
+		}
+
+		security := domain.Asset{
+			Ticker:      secID,
+			Name:        secName,
+			Type:        assetType,
+			ShortName:   secName,
+			MarketPrice: 0,
+		}
+
+		securities = append(securities, security)
+	}
+
+	return securities, nil
+}
+
+func toString(v interface{}) string {
+	if v == nil {
+		return ""
+	}
+	return fmt.Sprintf("%v", v)
 }

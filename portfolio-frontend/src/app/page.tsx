@@ -9,6 +9,7 @@ import ProjectedReturnsChart from '@/components/ProjectedReturnsChart';
 import EventsTable from '@/components/EventsTable';
 import SyncButton from '@/components/SyncButton';
 import RiskMetricsDisplay from '@/components/RiskMetricsDisplay';
+import { useTranslation } from '@/lib/translation';
 import { portfolioApi } from '@/lib/api-client';
 import { AnalyticsResponse } from '@/domain/types/portfolio.types';
 
@@ -35,6 +36,7 @@ interface Portfolio {
 }
 
 export default function PortfolioPage() {
+  const { t } = useTranslation();
   const [portfolio, setPortfolio] = React.useState<Portfolio | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [syncStatus, setSyncStatus] = React.useState<string | null>(null);
@@ -59,23 +61,23 @@ export default function PortfolioPage() {
     fetchPortfolio();
   }, []);
 
-   const handleSync = async () => {
-     setSyncStatus('Syncing...');
-     try {
-       const response = await portfolioApi.syncAssets();
-       setSyncStatus(`Synced ${response.data.syncedCount} assets successfully`);
+  const handleSync = async () => {
+    setSyncStatus(t('dashboard.syncing'));
+    try {
+      const response = await portfolioApi.syncAssets();
+      setSyncStatus(t('dashboard.synced').replace('{count}', response.data.syncedCount.toString()));
 
-       const updatedPortfolio = await portfolioApi.getPortfolio();
-       setPortfolio(updatedPortfolio);
+      const updatedPortfolio = await portfolioApi.getPortfolio();
+      setPortfolio(updatedPortfolio);
 
-       const analyticsData = await portfolioApi.getAnalytics();
-       setAnalytics(analyticsData);
-     } catch (error) {
-       setSyncStatus('Sync failed. Please check the backend.');
-     } finally {
-       setTimeout(() => setSyncStatus(null), 3000);
-     }
-   };
+      const analyticsData = await portfolioApi.getAnalytics();
+      setAnalytics(analyticsData);
+    } catch (error) {
+      setSyncStatus(t('dashboard.syncFailed'));
+    } finally {
+      setTimeout(() => setSyncStatus(null), 3000);
+    }
+  };
 
   if (loading || !portfolio) {
     return (
@@ -91,7 +93,7 @@ export default function PortfolioPage() {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" mb={4}>
         <Typography variant="h4" fontWeight={600}>
-          Portfolio Dashboard
+          {t('dashboard.title')}
         </Typography>
         <SyncButton onSync={handleSync} disabled={loading} />
       </Stack>
@@ -108,38 +110,38 @@ export default function PortfolioPage() {
 
       <Box sx={{ mt: 4 }}>
         <Grid container spacing={3}>
-            <Grid item xs={12}>
-              <Typography variant="h5" fontWeight={600} mb={2}>
-                Asset Allocation
-              </Typography>
-              <AllocationChart assets={portfolio.assets} />
-            </Grid>
+          <Grid item xs={12}>
+            <Typography variant="h5" fontWeight={600} mb={2}>
+              {t('charts.allocationChart')}
+            </Typography>
+            <AllocationChart assets={portfolio.assets} />
+          </Grid>
 
-            <Grid item xs={12} md={6}>
-              <RiskMetricsDisplay riskMetrics={analytics?.data.risk_metrics} sectorMetrics={analytics?.data.sector_metrics} />
-            </Grid>
+          <Grid item xs={12} md={6}>
+            <RiskMetricsDisplay riskMetrics={analytics?.data.risk_metrics} sectorMetrics={analytics?.data.sector_metrics} />
+          </Grid>
 
-           <Grid item xs={12} md={6}>
-             <ProjectedReturnsChart
-               assets={portfolio.assets}
-             />
-            </Grid>
+          <Grid item xs={12} md={6}>
+            <ProjectedReturnsChart
+              assets={portfolio.assets}
+            />
+          </Grid>
 
-           <Grid item xs={12}>
-             <Typography variant="h5" fontWeight={600} mb={2}>
-               Events
-             </Typography>
-             <EventsTable assets={portfolio.assets} />
-           </Grid>
+          <Grid item xs={12}>
+            <Typography variant="h5" fontWeight={600} mb={2}>
+              {t('charts.projectedReturns')}
+            </Typography>
+            <EventsTable assets={portfolio.assets} />
+          </Grid>
 
-           <Grid item xs={12}>
-             <Typography variant="h5" fontWeight={600} mb={2}>
-               Assets
-             </Typography>
-              <AssetTable assets={portfolio.assets} onSync={handleSync} />
-           </Grid>
-         </Grid>
-       </Box>
-     </Container>
-   );
- }
+          <Grid item xs={12}>
+            <Typography variant="h5" fontWeight={600} mb={2}>
+              {t('dashboard.assets')}
+            </Typography>
+             <AssetTable assets={portfolio.assets} onSync={handleSync} />
+          </Grid>
+        </Grid>
+      </Box>
+    </Container>
+  );
+}

@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { ThemeProvider, createTheme, responsiveFontSizes } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { Inter } from 'next/font/google';
+import { TranslationProvider } from '@/lib/translation';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -60,15 +61,13 @@ let theme = createTheme({
 
 theme = responsiveFontSizes(theme);
 
-interface ThemeProviderProps {
-  children: ReactNode;
-}
-
-export default function ThemeProviderWrapper({ children }: ThemeProviderProps) {
+export default function ThemeProviderWrapper({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      {children}
-    </ThemeProvider>
+    <TranslationProvider>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        {children}
+      </ThemeProvider>
+    </TranslationProvider>
   );
 }

@@ -9,6 +9,7 @@ import {
   PieChart,
 } from '@mui/icons-material';
 import { RiskMetrics, SectorMetrics } from '@/domain/types/portfolio.types';
+import { useTranslation } from '@/lib/translation';
 
 interface RiskMetricsDisplayProps {
   riskMetrics?: RiskMetrics;
@@ -42,14 +43,15 @@ const formatRatio = (value: number): string => {
 };
 
 const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, sectorMetrics }) => {
+  const { t } = useTranslation();
   if (!riskMetrics || !sectorMetrics) {
     return (
       <Paper sx={{ p: 3, mt: 2 }}>
         <Typography variant="h6" fontWeight={600} color="textSecondary">
-          Risk & Sector Analytics
+          {t('riskMetrics.title')}
         </Typography>
         <Typography variant="body2" color="textSecondary" mt={1}>
-          Analytics data will be displayed after backend calculation.
+          {t('riskMetrics.subtitle')}
         </Typography>
       </Paper>
     );
@@ -62,17 +64,17 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
     <Paper sx={{ p: 3, mt: 2 }}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="h6" fontWeight={600} color="primary">
-          Portfolio Analytics
+          {t('riskMetrics.title')}
         </Typography>
         <Typography variant="body2" color="textSecondary">
-          Comprehensive risk assessment and sector allocation
+          {t('riskMetrics.subtitle')}
         </Typography>
       </Box>
 
-       <Grid container spacing={3}>
-         <Grid item xs={12} md={6}>
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
           <Typography variant="subtitle1" fontWeight={600} mb={2} color="primary">
-            Risk Metrics
+            {t('riskMetrics.riskMetrics')}
           </Typography>
 
           <Grid container spacing={2}>
@@ -81,7 +83,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
                 <CardContent>
                   <TrendingUp sx={{ fontSize: 40, color: riskColor }} />
                   <Typography variant="body2" color="textSecondary" mt={1}>
-                    Volatility
+                    {t('riskMetrics.volatility')}
                   </Typography>
                   <Typography variant="h5" fontWeight={600} color={riskColor}>
                     {formatPercent(riskMetrics.estimated_volatility)}
@@ -94,16 +96,16 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
                 <CardContent>
                   <Shield sx={{ fontSize: 40, color: riskColor }} />
                   <Typography variant="body2" color="textSecondary" mt={1}>
-                    Risk Level
+                    {t('riskMetrics.riskLevel')}
                   </Typography>
-                      <Typography
-                        variant="h5"
-                        fontWeight={600}
-                        sx={{ color: riskColor, textTransform: 'uppercase' }}
-                      >
-                        {riskMetrics.risk_level}
-                      </Typography>
-                    </CardContent>
+                  <Typography
+                    variant="h5"
+                    fontWeight={600}
+                    sx={{ color: riskColor, textTransform: 'uppercase' }}
+                  >
+                    {riskMetrics.risk_level}
+                  </Typography>
+                </CardContent>
               </Card>
             </Grid>
             <Grid item xs={6}>
@@ -111,7 +113,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
                 <CardContent>
                   <TrendingDown sx={{ fontSize: 40, color: 'error.main' }} />
                   <Typography variant="body2" color="textSecondary" mt={1}>
-                    Max Drawdown
+                    {t('riskMetrics.maxDrawdown')}
                   </Typography>
                   <Typography variant="h5" fontWeight={600} color="error.main">
                     -{formatPercent(riskMetrics.maximum_drawdown)}
@@ -119,12 +121,12 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
                 </CardContent>
               </Card>
             </Grid>
-             <Grid item xs={6}>
-               <Card sx={{ textAlign: 'center', height: '100%' }}>
-                 <CardContent>
-                   <TrendingUp sx={{ fontSize: 40, color: 'info.main' }} />
+            <Grid item xs={6}>
+              <Card sx={{ textAlign: 'center', height: '100%' }}>
+                <CardContent>
+                  <Shield sx={{ fontSize: 40, color: 'info.main' }} />
                   <Typography variant="body2" color="textSecondary" mt={1}>
-                    Sharpe Ratio
+                    {t('riskMetrics.sharpeRatio')}
                   </Typography>
                   <Typography variant="h5" fontWeight={600} color="info.main">
                     {formatRatio(riskMetrics.sharpe_ratio)}
@@ -134,10 +136,10 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
             </Grid>
           </Grid>
 
-           <Box sx={{ mt: 3 }}>
-             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
-               Estimated Volatility
-             </Typography>
+          <Box sx={{ mt: 3 }}>
+            <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
+              {t('riskMetrics.estimatedVolatility')}
+            </Typography>
             <LinearProgress
               variant="determinate"
               value={riskMetrics.estimated_volatility}
@@ -153,7 +155,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
               <Typography variant="caption" color="textSecondary">
-                Annualized volatility
+                {t('riskMetrics.estimatedVolatility')}
               </Typography>
               <Typography variant="caption" fontWeight={600}>
                 {formatPercent(riskMetrics.estimated_volatility)}
@@ -163,7 +165,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
 
           <Box sx={{ mt: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
-              Maximum Drawdown
+              {t('riskMetrics.maximumDrawdown')}
             </Typography>
             <LinearProgress
               variant="determinate"
@@ -180,7 +182,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
               <Typography variant="caption" color="textSecondary">
-              Risk exposure
+                {t('riskMetrics.maximumDrawdown')}
               </Typography>
               <Typography variant="caption" fontWeight={600}>
                 {formatPercent(riskMetrics.maximum_drawdown)}
@@ -189,11 +191,11 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
           </Box>
 
           <Box sx={{ mt: 3 }}>
-            < Divider />
+            <Divider />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
               <Box>
                 <Typography variant="body2" color="textSecondary">
-                  Sharpe Ratio
+                  {t('riskMetrics.sharpeRatio')}
                 </Typography>
                 <Typography variant="h6" fontWeight={600} color="info.main">
                   {formatRatio(riskMetrics.sharpe_ratio)}
@@ -201,7 +203,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
               </Box>
               <Box>
                 <Typography variant="body2" color="textSecondary">
-                  Beta
+                  {t('riskMetrics.beta')}
                 </Typography>
                 <Typography variant="h6" fontWeight={600}>
                   {formatRatio(riskMetrics.beta)}
@@ -209,7 +211,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
               </Box>
               <Box>
                 <Typography variant="body2" color="textSecondary">
-                  Alpha
+                  {t('riskMetrics.alpha')}
                 </Typography>
                 <Typography variant="h6" fontWeight={600}>
                   {formatPercent(riskMetrics.alpha)}
@@ -217,12 +219,12 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
               </Box>
             </Box>
           </Box>
-         </Grid>
+        </Grid>
 
-         <Grid item xs={12} md={6}>
-           <Typography variant="subtitle1" fontWeight={600} mb={2} color="primary">
-             Sector Allocation
-           </Typography>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle1" fontWeight={600} mb={2} color="primary">
+            {t('riskMetrics.sectorAllocation')}
+          </Typography>
 
           <Card sx={{ mb: 2 }}>
             <CardContent>
@@ -230,13 +232,13 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
                 <PieChart sx={{ fontSize: 40, color: 'primary.main' }} />
                 <Box>
                   <Typography variant="body2" color="textSecondary">
-                    Top Sector
+                    {t('riskMetrics.topSector')}
                   </Typography>
                   <Typography variant="h6" fontWeight={600}>
                     {sectorMetrics.top_sector}
                   </Typography>
                   <Typography variant="body2" color="primary.main">
-                    {formatPercent(sectorMetrics.top_sector_weight)} of portfolio
+                    {formatPercent(sectorMetrics.top_sector_weight)} {t('sectorMetrics.topSectorOfPortfolio')}
                   </Typography>
                 </Box>
               </Box>
@@ -245,7 +247,7 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
 
           <Box sx={{ mt: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
-              Sector Breakdown
+              {t('riskMetrics.detailedBreakdown')}
             </Typography>
             {sectorMetrics.sectors.map((sector) => (
               <Box key={sector.sector} sx={{ mb: 2 }}>
@@ -272,21 +274,21 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
                 />
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
                   <Typography variant="caption" color="textSecondary">
-                    {sector.asset_count} assets
+                    {sector.asset_count} {t('sectorMetrics.assets')}
                   </Typography>
                   <Typography variant="caption" color="textSecondary">
-                    Value: ${sector.value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+                    {t('sectorMetrics.value')}: ${sector.value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
                   </Typography>
                 </Box>
               </Box>
             ))}
           </Box>
-         </Grid>
-       </Grid>
+        </Grid>
+      </Grid>
 
-       <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
         <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 1 }}>
-          Assessment Notes
+          {t('riskMetrics.assessmentNotes')}
         </Typography>
         <Box
           sx={{
@@ -298,23 +300,17 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
           <Typography variant="body2">
             {riskMetrics.risk_level === 'Low' && (
               <>
-                Your portfolio shows <strong>{riskMetrics.estimated_volatility}% volatility</strong> with a
-                <strong> Sharpe Ratio of {formatRatio(riskMetrics.sharpe_ratio)}</strong>. This indicates
-                <strong>low risk exposure</strong> with reasonable risk-adjusted returns.
+                {t('sectorMetrics.lowRisk').replace('{volatility}', formatPercent(riskMetrics.estimated_volatility)).replace('{ratio}', formatRatio(riskMetrics.sharpe_ratio))}
               </>
             )}
             {riskMetrics.risk_level === 'Medium' && (
               <>
-                Your portfolio shows <strong>{riskMetrics.estimated_volatility}% volatility</strong> with a
-                <strong> Sharpe Ratio of {formatRatio(riskMetrics.sharpe_ratio)}</strong>. This indicates
-                <strong>moderate risk</strong> with balanced returns. Consider further diversification to reduce volatility.
+                {t('sectorMetrics.mediumRisk').replace('{volatility}', formatPercent(riskMetrics.estimated_volatility)).replace('{ratio}', formatRatio(riskMetrics.sharpe_ratio))}
               </>
             )}
             {riskMetrics.risk_level === 'High' && (
               <>
-                Your portfolio shows <strong>{riskMetrics.estimated_volatility}% volatility</strong> with a
-                <strong> Sharpe Ratio of {formatRatio(riskMetrics.sharpe_ratio)}</strong>. This indicates
-                <strong>high risk exposure</strong>. Recommended: reduce concentrated positions or add lower-volatility assets.
+                {t('sectorMetrics.highRisk').replace('{volatility}', formatPercent(riskMetrics.estimated_volatility)).replace('{ratio}', formatRatio(riskMetrics.sharpe_ratio))}
               </>
             )}
           </Typography>

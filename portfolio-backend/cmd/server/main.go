@@ -39,7 +39,7 @@ func main() {
 	handler := api.NewHandler(
 		usecases.NewGetPortfolioUseCase(assetRepo, binanceCli, moexCli, assetEnricher),
 		usecases.NewSyncAssetsUseCase(assetRepo, moexCli, assetEnricher),
-		usecases.NewGetSecuritiesInfoUseCase(moexCli, binanceCli, assetEnricher),
+		usecases.NewGetSecuritiesInfoUseCase(moexCli, binanceCli, assetEnricher, assetRepo),
 		getHistoricalUC,
 		usecases.NewGetDividendsUseCase(moexCli),
 		usecases.NewGetBondPaymentsUseCase(moexCli),

@@ -48,11 +48,12 @@ export default function EventsTable({ assets }: EventsTableProps) {
 
     setIsLoading(true);
     try {
-      const eventsPromises = assets.map(async (asset) => {
-        if (asset.type === 'STOCK') {
-          try {
-            const response = await portfolioApi.getDividends(asset.ticker);
-            return response.data.dividends.map((d: Dividend): Event => ({
+       const eventsPromises = assets.map(async (asset) => {
+         if (asset.type === 'STOCK') {
+           try {
+             const response = await portfolioApi.getDividends(asset.ticker);
+             const dividends = response.data.dividends || [];
+             return dividends.map((d: Dividend): Event => ({
               date: d.registryclosedate,
               ticker: asset.ticker,
               name: asset.name,

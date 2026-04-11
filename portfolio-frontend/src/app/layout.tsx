@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import ThemeProviderWrapper from "@/components/ThemeProviderWrapper";
-import { Container } from "@mui/material";
+import { Container, Stack } from "@mui/material";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,6 +24,9 @@ export default function RootLayout({
       <body>
         <ThemeProviderWrapper>
           <Container maxWidth="lg" sx={{ py: 4 }}>
+            <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
+              <LanguageSwitcher />
+            </Stack>
             {children}
           </Container>
         </ThemeProviderWrapper>

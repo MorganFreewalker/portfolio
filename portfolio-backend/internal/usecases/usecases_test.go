@@ -180,8 +180,9 @@ func TestGetSecuritiesInfoUseCase(t *testing.T) {
 	fiatCli := &mockFiatClient{price: 300}
 	cryptoCli := &mockCryptoClient{price: 65000}
 	assetEnricher := NewAssetEnricherService()
+	assetRepo := &mockRepo{assets: []domain.Asset{}}
 
-	uc := NewGetSecuritiesInfoUseCase(fiatCli, cryptoCli, assetEnricher)
+	uc := NewGetSecuritiesInfoUseCase(fiatCli, cryptoCli, assetEnricher, assetRepo)
 
 	assets, err := uc.Execute(context.Background())
 	if err != nil {
