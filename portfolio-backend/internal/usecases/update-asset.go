@@ -2,40 +2,47 @@ package usecases
 
 import (
 	"context"
+	"time"
 
 	"portfolio-backend/internal/domain"
 )
 
 type UpdateAssetUseCase struct {
-	assetRepo     domain.AssetRepository
-	assetEnricher *AssetEnricherService
+	assetRepo domain.MOEXAssetRepository
 }
 
 func NewUpdateAssetUseCase(
-	assetRepo domain.AssetRepository,
-	assetEnricher *AssetEnricherService,
+	assetRepo domain.MOEXAssetRepository,
 ) *UpdateAssetUseCase {
 	return &UpdateAssetUseCase{
-		assetRepo:     assetRepo,
-		assetEnricher: assetEnricher,
+		assetRepo: assetRepo,
 	}
 }
 
-func (u *UpdateAssetUseCase) Execute(ctx context.Context, id string, updates map[string]interface{}) (*domain.Asset, error) {
-	asset, err := u.assetRepo.FindByTicker(ctx, id)
+func (u *UpdateAssetUseCase) Execute(
+	ctx context.Context,
+	ticker string,
+	updates map[string]interface{},
+) (*domain.Asset, error) {
+	asset, err := u.assetRepo.FindByTicker(ctx, ticker)
 	if err != nil {
 		return nil, err
 	}
-	if asset == nil {
-		return nil, context.Canceled
+
+	for key, value := range updates {
+		switch key {
+		case "quantity":
+			if v, ok := value.(float64); ok {
+				asset.Quantity = v
+			}
+		case "averagePrice":
+			if v, ok := value.(float64); ok {
+				asset.AveragePrice = v
+			}
+		}
 	}
 
-	if v, ok := updates["quantity"].(float64); ok {
-		asset.Quantity = v
-	}
-	if v, ok := updates["averagePrice"].(float64); ok {
-		asset.AveragePrice = v
-	}
+	asset.UpdatedAt = time.Now()
 
 	if err := u.assetRepo.Upsert(ctx, asset); err != nil {
 		return nil, err

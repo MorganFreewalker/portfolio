@@ -22,30 +22,36 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err := db.AutoMigrate(&persistence.Asset{}); err != nil {
+	if err := db.AutoMigrate(
+		&persistence.MOEXMarketInfo{},
+		&persistence.BinanceMarketInfo{},
+		&persistence.MOEXPosition{},
+		&persistence.BinancePosition{},
+	); err != nil {
 		fmt.Fprintf(os.Stderr, "failed to migrate: %v\n", err)
 		os.Exit(1)
 	}
 
-	assetRepo := persistence.NewSQLiteDB(db)
-	binanceCli := binance.NewBinanceClient()
+	moexPortfolioRepo := persistence.NewMoexPortfolioRepository(db)
+	binancePortfolioRepo := persistence.NewBinancePortfolioRepository(db)
+
 	moexCli := moex.NewMOEXClient()
-	assetEnricher := usecases.NewAssetEnricherService()
+	binanceCli := binance.NewBinanceClient()
 
 	getHistoricalUC := usecases.NewGetHistoricalPricesUseCase(moexCli)
 	marketBenchmark := usecases.NewMarketBenchmarkService()
-	portfolioAnalytics := usecases.NewPortfolioAnalytics(assetRepo, getHistoricalUC, marketBenchmark)
+	portfolioAnalytics := usecases.NewPortfolioAnalytics(moexPortfolioRepo, getHistoricalUC, marketBenchmark)
 
 	handler := api.NewHandler(
-		usecases.NewGetPortfolioUseCase(assetRepo, binanceCli, moexCli, assetEnricher),
-		usecases.NewSyncAssetsUseCase(assetRepo, moexCli, assetEnricher),
-		usecases.NewGetSecuritiesInfoUseCase(moexCli, binanceCli, assetEnricher, assetRepo),
+		usecases.NewGetPortfolioUseCase(moexPortfolioRepo, binancePortfolioRepo, binanceCli, moexCli),
+		usecases.NewSyncAssetsUseCase(moexPortfolioRepo, binancePortfolioRepo, binanceCli, moexCli),
+		usecases.NewGetSecuritiesInfoUseCase(moexCli),
 		getHistoricalUC,
 		usecases.NewGetDividendsUseCase(moexCli),
 		usecases.NewGetBondPaymentsUseCase(moexCli),
-		usecases.NewCreateAssetUseCase(assetRepo, assetEnricher),
-		usecases.NewUpdateAssetUseCase(assetRepo, assetEnricher),
-		usecases.NewDeleteAssetUseCase(assetRepo),
+		usecases.NewCreateAssetUseCase(moexPortfolioRepo),
+		usecases.NewUpdateAssetUseCase(moexPortfolioRepo),
+		usecases.NewDeleteAssetUseCase(moexPortfolioRepo),
 		binanceCli,
 		portfolioAnalytics,
 	)

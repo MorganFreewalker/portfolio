@@ -94,7 +94,8 @@ func NewMarketBenchmarkService() *MarketBenchmarkService {
 
 // CalculateRiskMetrics calculates comprehensive risk metrics for a portfolio
 func (a *PortfolioAnalytics) CalculateRiskMetrics(ctx context.Context, portfolio *domain.Portfolio) (*RiskMetrics, error) {
-	if len(portfolio.Assets) == 0 {
+	totalAssets := len(portfolio.Assets.MOEX) + len(portfolio.Assets.Binance)
+	if totalAssets == 0 {
 		return &RiskMetrics{
 			RiskLevel: "Unknown",
 		}, nil
@@ -153,13 +154,14 @@ func (a *PortfolioAnalytics) CalculateRiskMetrics(ctx context.Context, portfolio
 
 // CalculateSectorMetrics calculates sector allocation breakdown
 func (a *PortfolioAnalytics) CalculateSectorMetrics(portfolio *domain.Portfolio) *SectorMetrics {
-	if len(portfolio.Assets) == 0 {
+	allAssets := portfolio.Assets.GetAllAssets()
+	if len(allAssets) == 0 {
 		return &SectorMetrics{}
 	}
 
 	sectorData := make(map[string]*SectorAllocation)
 
-	for _, asset := range portfolio.Assets {
+	for _, asset := range allAssets {
 		value := asset.MarketPrice * asset.Quantity
 		sector := asset.Sector
 		if sector == "" {
@@ -206,14 +208,15 @@ func (a *PortfolioAnalytics) CalculateSectorMetrics(portfolio *domain.Portfolio)
 
 // CalculateDividendMetrics calculates dividend income analysis
 func (a *PortfolioAnalytics) CalculateDividendMetrics(ctx context.Context, portfolio *domain.Portfolio, client domain.DividendsClient) (*DividendMetrics, error) {
-	if len(portfolio.Assets) == 0 {
+	allAssets := portfolio.Assets.GetAllAssets()
+	if len(allAssets) == 0 {
 		return &DividendMetrics{}, nil
 	}
 
 	var totalAnnualDividends float64
 	var upcomingDividends []ExDividend
 
-	for _, asset := range portfolio.Assets {
+	for _, asset := range allAssets {
 		dividends, err := client.GetDividends(ctx, asset.Ticker)
 		if err != nil {
 			continue // Skip assets without dividend data
@@ -288,7 +291,8 @@ func (a *PortfolioAnalytics) estimateAnnualizedYield(asset domain.Asset, payment
 
 // CalculateTrendMetrics calculates technical indicators for portfolio
 func (a *PortfolioAnalytics) CalculateTrendMetrics(ctx context.Context, portfolio *domain.Portfolio) (*TrendMetrics, error) {
-	if len(portfolio.Assets) == 0 {
+	allAssets := portfolio.Assets.GetAllAssets()
+	if len(allAssets) == 0 {
 		return &TrendMetrics{}, nil
 	}
 
@@ -321,7 +325,8 @@ func (a *PortfolioAnalytics) CalculateTrendMetrics(ctx context.Context, portfoli
 // Helper functions for calculations
 
 func (a *PortfolioAnalytics) getHistoricalPricesForPortfolio(ctx context.Context, portfolio *domain.Portfolio) ([]float64, error) {
-	if len(portfolio.Assets) == 0 {
+	allAssets := portfolio.Assets.GetAllAssets()
+	if len(allAssets) == 0 {
 		return nil, nil
 	}
 
@@ -329,18 +334,27 @@ func (a *PortfolioAnalytics) getHistoricalPricesForPortfolio(ctx context.Context
 	// For simplicity, we'll use the first asset's historical data
 	// In production, you'd want to weight all assets properly
 
-	if len(portfolio.Assets) > 0 {
-		// Use last 252 trading days (1 year)
-		historical, err := a.getHistoricalUC.Execute(ctx, portfolio.Assets[0].Ticker, "1", "", "")
-		if err != nil {
-			return nil, err
+	if len(allAssets) > 0 {
+		var firstValidAsset *domain.Asset
+		for _, asset := range allAssets {
+			if asset.Ticker != "" {
+				firstValidAsset = &asset
+				break
+			}
 		}
 
-		prices := make([]float64, len(historical.Prices))
-		for i, p := range historical.Prices {
-			prices[i] = p.Close
+		if firstValidAsset != nil {
+			historical, err := a.getHistoricalUC.Execute(ctx, firstValidAsset.Ticker, "1", "", "")
+			if err != nil {
+				return nil, err
+			}
+
+			prices := make([]float64, len(historical.Prices))
+			for i, p := range historical.Prices {
+				prices[i] = p.Close
+			}
+			return prices, nil
 		}
-		return prices, nil
 	}
 
 	return nil, nil

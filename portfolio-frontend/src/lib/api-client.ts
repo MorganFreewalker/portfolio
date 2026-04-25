@@ -67,26 +67,29 @@ export const portfolioApi = {
     return data;
   },
 
-  async getSecurities(): Promise<Portfolio> {
-    const response = await fetch(`${API_BASE_URL}/api/v1/securities`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch securities: ${response.statusText}`);
-    }
-    const securities = await response.json();
-    const totalBalance = securities.reduce((sum: number, s: any) => sum + s.marketPrice * s.quantity, 0);
-    const totalCostBasis = securities.reduce((sum: number, s: any) => sum + s.averagePrice * s.quantity, 0);
-    const totalPnL = totalBalance - totalCostBasis;
-    const totalPnLPercent = totalCostBasis > 0 ? (totalPnL / totalCostBasis) * 100 : 0;
-    return {
-      id: 'default',
-      assets: securities,
-      totalBalance,
-      totalCostBasis,
-      totalPnL,
-      totalPnLPercent,
-      assetCount: securities.length,
-    };
-  },
+   async getSecurities(): Promise<Portfolio> {
+     const response = await fetch(`${API_BASE_URL}/api/v1/securities`);
+     if (!response.ok) {
+       throw new Error(`Failed to fetch securities: ${response.statusText}`);
+     }
+     const securities = await response.json();
+     const totalBalance = securities.reduce((sum: number, s: any) => sum + s.marketPrice * s.quantity, 0);
+     const totalCostBasis = securities.reduce((sum: number, s: any) => sum + s.averagePrice * s.quantity, 0);
+     const totalPnL = totalBalance - totalCostBasis;
+     const totalPnLPercent = totalCostBasis > 0 ? (totalPnL / totalCostBasis) * 100 : 0;
+      return {
+        id: 'default',
+        assets: {
+          moex: securities,
+          binance: [],
+        },
+        totalBalance,
+       totalCostBasis,
+       totalPnL,
+       totalPnLPercent,
+       assetCount: securities.length,
+     };
+   },
 
   async getCryptoPrice(symbol: string): Promise<number> {
     const response = await fetch(`${API_BASE_URL}/api/v1/crypto/${symbol}`);

@@ -2,22 +2,21 @@ package usecases
 
 import (
 	"context"
+	"time"
 
+	"github.com/google/uuid"
 	"portfolio-backend/internal/domain"
 )
 
 type CreateAssetUseCase struct {
-	assetRepo     domain.AssetRepository
-	assetEnricher *AssetEnricherService
+	assetRepo domain.MOEXAssetRepository
 }
 
 func NewCreateAssetUseCase(
-	assetRepo domain.AssetRepository,
-	assetEnricher *AssetEnricherService,
+	assetRepo domain.MOEXAssetRepository,
 ) *CreateAssetUseCase {
 	return &CreateAssetUseCase{
-		assetRepo:     assetRepo,
-		assetEnricher: assetEnricher,
+		assetRepo: assetRepo,
 	}
 }
 
@@ -27,23 +26,21 @@ func (u *CreateAssetUseCase) Execute(
 	typ domain.AssetType,
 	quantity, averagePrice float64,
 ) (*domain.Asset, error) {
-	if ticker == "" || name == "" {
-		return nil, context.Canceled
-	}
-
 	asset := &domain.Asset{
-		ID:              "",
-		Ticker:          ticker,
-		Name:            name,
-		Type:            typ,
-		Quantity:        quantity,
-		AveragePrice:    averagePrice,
-		MarketPrice:     0,
-		BondCouponValue: nil,
-		ShortName:       ticker,
+		ID:           uuid.New().String(),
+		Ticker:       ticker,
+		Name:         name,
+		Type:         typ,
+		Quantity:     quantity,
+		AveragePrice: averagePrice,
+		MarketPrice:  0,
+		Currency:     "RUB",
+		Sector:       "Unknown",
+		ShortName:    name,
+		PortfolioID:  "default",
+		CreatedAt:    time.Now(),
+		UpdatedAt:    time.Now(),
 	}
-
-	u.assetEnricher.EnrichAsset(asset)
 
 	if err := u.assetRepo.Upsert(ctx, asset); err != nil {
 		return nil, err

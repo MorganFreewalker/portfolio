@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "ticker": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ticker of the security"
+    },
+    "fields": {
+      "type": "object",
+      "properties": {
+        "quantity": {"type": "number", "minimum": 0},
+        "averagePrice": {"type": "number", "minimum": 0},
+        "marketPrice": {"type": "number", "minimum": 0},
+        "currency": {"type": "string"},
+        "sector": {"type": "string"},
+        "shortName": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["ticker", "fields"],
+  "additionalProperties": false
+}

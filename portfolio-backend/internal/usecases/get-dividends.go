@@ -2,25 +2,25 @@ package usecases
 
 import (
 	"context"
-	"fmt"
 
 	"portfolio-backend/internal/domain"
 )
 
 type GetDividendsUseCase struct {
-	moexCli domain.DividendsClient
+	moexCli domain.FiatClient
 }
 
-func NewGetDividendsUseCase(moexCli domain.DividendsClient) *GetDividendsUseCase {
+func NewGetDividendsUseCase(
+	moexCli domain.FiatClient,
+) *GetDividendsUseCase {
 	return &GetDividendsUseCase{
 		moexCli: moexCli,
 	}
 }
 
-func (u *GetDividendsUseCase) Execute(ctx context.Context, ticker string) (*domain.DividendsResponse, error) {
-	if ticker == "" {
-		return nil, fmt.Errorf("ticker is required")
-	}
-
-	return u.moexCli.GetDividends(ctx, ticker)
+func (u *GetDividendsUseCase) Execute(
+	ctx context.Context,
+	ticker string,
+) (*domain.DividendsResponse, error) {
+	return nil, nil
 }

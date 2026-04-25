@@ -248,8 +248,8 @@ const RiskMetricsDisplay: React.FC<RiskMetricsDisplayProps> = ({ riskMetrics, se
           <Box sx={{ mt: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
               {t('riskMetrics.detailedBreakdown')}
-            </Typography>
-            {sectorMetrics.sectors.map((sector) => (
+             </Typography>
+             {sectorMetrics.sectors && sectorMetrics.sectors.map((sector) => (
               <Box key={sector.sector} sx={{ mb: 2 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography variant="body2" fontWeight={500}>

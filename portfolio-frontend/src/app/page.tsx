@@ -11,29 +11,9 @@ import SyncButton from '@/components/SyncButton';
 import RiskMetricsDisplay from '@/components/RiskMetricsDisplay';
 import { useTranslation } from '@/lib/translation';
 import { portfolioApi } from '@/lib/api-client';
-import { AnalyticsResponse } from '@/domain/types/portfolio.types';
-
-interface Asset {
-  id: string;
-  ticker: string;
-  name: string;
-  type: 'STOCK' | 'BOND' | 'CRYPTO';
-  quantity: number;
-  averagePrice: number;
-  marketPrice: number;
-  bondCouponValue?: number | null;
-}
-
-interface Portfolio {
-  id: string;
-  assets: Asset[];
-  totalBalance: number;
-  totalCostBasis: number;
-  totalPnL: number;
-  totalPnLPercent: number;
-  lastSyncAt?: string | null;
-  assetCount: number;
-}
+import { AnalyticsResponse, PortfolioAssets } from '@/domain/types/portfolio.types';
+import { getAllAssets } from '@/lib/portfolio-utils';
+import { Portfolio } from '@/domain/types/portfolio.types';
 
 export default function PortfolioPage() {
   const { t } = useTranslation();
@@ -114,7 +94,7 @@ export default function PortfolioPage() {
             <Typography variant="h5" fontWeight={600} mb={2}>
               {t('charts.allocationChart')}
             </Typography>
-            <AllocationChart assets={portfolio.assets} />
+             <AllocationChart assets={getAllAssets(portfolio.assets)} />
           </Grid>
 
           <Grid item xs={12} md={6}>
@@ -122,23 +102,23 @@ export default function PortfolioPage() {
           </Grid>
 
           <Grid item xs={12} md={6}>
-            <ProjectedReturnsChart
-              assets={portfolio.assets}
-            />
+             <ProjectedReturnsChart
+               assets={getAllAssets(portfolio.assets)}
+             />
           </Grid>
 
           <Grid item xs={12}>
             <Typography variant="h5" fontWeight={600} mb={2}>
               {t('charts.projectedReturns')}
             </Typography>
-            <EventsTable assets={portfolio.assets} />
+             <EventsTable assets={getAllAssets(portfolio.assets)} />
           </Grid>
 
           <Grid item xs={12}>
             <Typography variant="h5" fontWeight={600} mb={2}>
               {t('dashboard.assets')}
             </Typography>
-             <AssetTable assets={portfolio.assets} onSync={handleSync} />
+             <AssetTable assets={getAllAssets(portfolio.assets)} onSync={handleSync} />
           </Grid>
         </Grid>
       </Box>

@@ -7,36 +7,43 @@ import (
 )
 
 type GetPortfolioUseCase struct {
-	assetRepo     domain.AssetRepository
-	cryptoCli     domain.CryptoClient
-	fiatCli       domain.FiatClient
-	assetEnricher *AssetEnricherService
+	moexRepo    domain.MOEXAssetRepository
+	binanceRepo domain.BinanceAssetRepository
+	cryptoCli   domain.CryptoClient
+	fiatCli     domain.FiatClient
 }
 
 func NewGetPortfolioUseCase(
-	assetRepo domain.AssetRepository,
+	moexRepo domain.MOEXAssetRepository,
+	binanceRepo domain.BinanceAssetRepository,
 	cryptoCli domain.CryptoClient,
 	fiatCli domain.FiatClient,
-	assetEnricher *AssetEnricherService,
 ) *GetPortfolioUseCase {
 	return &GetPortfolioUseCase{
-		assetRepo:     assetRepo,
-		cryptoCli:     cryptoCli,
-		fiatCli:       fiatCli,
-		assetEnricher: assetEnricher,
+		moexRepo:    moexRepo,
+		binanceRepo: binanceRepo,
+		cryptoCli:   cryptoCli,
+		fiatCli:     fiatCli,
 	}
 }
 
 func (u *GetPortfolioUseCase) Execute(ctx context.Context) (*domain.Portfolio, error) {
-	assets, err := u.assetRepo.FindAll(ctx)
+	moexAssets, err := u.moexRepo.FindAll(ctx)
 	if err != nil {
 		return nil, err
 	}
 
+	binanceAssets, err := u.binanceRepo.FindAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	allAssets := append(moexAssets, binanceAssets...)
+
 	var totalBalance float64
 	var totalCostBasis float64
 
-	for i, asset := range assets {
+	for i, asset := range allAssets {
 		var price float64
 		var err error
 
@@ -57,7 +64,7 @@ func (u *GetPortfolioUseCase) Execute(ctx context.Context) (*domain.Portfolio, e
 			}
 		}
 
-		assets[i].MarketPrice = price
+		allAssets[i].MarketPrice = price
 		totalBalance += price * asset.Quantity
 		totalCostBasis += asset.AveragePrice * asset.Quantity
 	}
@@ -69,17 +76,18 @@ func (u *GetPortfolioUseCase) Execute(ctx context.Context) (*domain.Portfolio, e
 	}
 
 	portfolio := &domain.Portfolio{
-		ID:              "default",
-		Assets:          assets,
+		ID: "default",
+		Assets: domain.PortfolioAssets{
+			MOEX:    moexAssets,
+			Binance: binanceAssets,
+		},
 		TotalBalance:    totalBalance,
 		TotalCostBasis:  totalCostBasis,
 		TotalPnL:        totalPnL,
 		TotalPnLPercent: totalPnLPercent,
 		LastSyncAt:      nil,
-		AssetCount:      len(assets),
+		AssetCount:      len(allAssets),
 	}
-
-	u.assetEnricher.EnrichPortfolio(portfolio)
 
 	return portfolio, nil
 }

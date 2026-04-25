@@ -2,78 +2,85 @@ package usecases
 
 import (
 	"context"
+	"fmt"
 
 	"portfolio-backend/internal/domain"
 )
 
 type SyncAssetsUseCase struct {
-	assetRepo     domain.AssetRepository
-	moexCli       domain.FiatClient
-	assetEnricher *AssetEnricherService
+	moexRepo    domain.MOEXAssetRepository
+	binanceRepo domain.BinanceAssetRepository
+	cryptoCli   domain.CryptoClient
+	fiatCli     domain.FiatClient
 }
 
 func NewSyncAssetsUseCase(
-	assetRepo domain.AssetRepository,
-	moexCli domain.FiatClient,
-	assetEnricher *AssetEnricherService,
+	moexRepo domain.MOEXAssetRepository,
+	binanceRepo domain.BinanceAssetRepository,
+	cryptoCli domain.CryptoClient,
+	fiatCli domain.FiatClient,
 ) *SyncAssetsUseCase {
 	return &SyncAssetsUseCase{
-		assetRepo:     assetRepo,
-		moexCli:       moexCli,
-		assetEnricher: assetEnricher,
+		moexRepo:    moexRepo,
+		binanceRepo: binanceRepo,
+		cryptoCli:   cryptoCli,
+		fiatCli:     fiatCli,
 	}
 }
 
 func (u *SyncAssetsUseCase) Execute(ctx context.Context) (int, []error) {
-	securities := []struct {
-		ticker    string
-		name      string
-		assetType domain.AssetType
-		quantity  float64
-		avgPrice  float64
-	}{
-		{"SBER", "Sberbank of Russia OJSC", domain.AssetTypeStock, 1000, 250},
-		{"GAZP", "Gazprom OJSC", domain.AssetTypeStock, 500, 180},
-		{"LKOH", "LUKOIL OJSC", domain.AssetTypeStock, 200, 6000},
-		{"ALRS", "ALROSA OJSC", domain.AssetTypeStock, 100, 50},
-		{"MAGN", "Magnit OJSC", domain.AssetTypeStock, 50, 2000},
+	moexAssets, err := u.moexRepo.FindAll(ctx)
+	if err != nil {
+		return 0, []error{err}
 	}
 
-	var synced int
-	var errors []error
+	binanceAssets, err := u.binanceRepo.FindAll(ctx)
+	if err != nil {
+		return 0, []error{err}
+	}
 
-	for _, sec := range securities {
-		upperTicker := sec.ticker
+	allAssets := append(moexAssets, binanceAssets...)
+	synced := 0
+	var errs []error
 
-		asset := &domain.Asset{
-			ID:           "",
-			Ticker:       sec.ticker,
-			Name:         sec.name,
-			Type:         sec.assetType,
-			Quantity:     sec.quantity,
-			AveragePrice: sec.avgPrice,
-			MarketPrice:  0,
-			ShortName:    upperTicker,
+	for i, asset := range allAssets {
+		var price float64
+		var err error
+
+		switch asset.Type {
+		case domain.AssetTypeCrypto:
+			if u.cryptoCli != nil {
+				price, err = u.cryptoCli.FetchPrice(ctx, asset.Ticker)
+			}
+		default:
+			if u.fiatCli != nil {
+				price, err = u.fiatCli.FetchPrice(ctx, asset.Ticker, asset.Type)
+			}
 		}
 
-		// Enrich with sector and currency from backend business logic
-		asset = u.assetEnricher.EnrichAsset(asset)
-
-		price, err := u.moexCli.FetchPrice(ctx, asset.Ticker, asset.Type)
 		if err != nil {
-			errors = append(errors, err)
+			errs = append(errs, fmt.Errorf("failed to fetch price for %s: %w", asset.Ticker, err))
 			continue
 		}
 
 		asset.MarketPrice = price
 
-		if err := u.assetRepo.Upsert(ctx, asset); err != nil {
-			errors = append(errors, err)
-			continue
+		// For MOEX assets, use MOEX repo
+		if asset.Type != domain.AssetTypeCrypto {
+			if err := u.moexRepo.Upsert(ctx, &allAssets[i]); err != nil {
+				errs = append(errs, fmt.Errorf("failed to upsert %s: %w", asset.Ticker, err))
+				continue
+			}
+		} else {
+			// For crypto, use Binance repo
+			if err := u.binanceRepo.Upsert(ctx, &allAssets[i]); err != nil {
+				errs = append(errs, fmt.Errorf("failed to upsert %s: %w", asset.Ticker, err))
+				continue
+			}
 		}
 
 		synced++
 	}
 
-	return synced, errors
+	return synced, errs
 }

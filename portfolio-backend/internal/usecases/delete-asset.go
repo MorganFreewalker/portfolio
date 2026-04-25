@@ -7,13 +7,20 @@ import (
 )
 
 type DeleteAssetUseCase struct {
-	assetRepo domain.AssetRepository
+	assetRepo domain.MOEXAssetRepository
 }
 
-func NewDeleteAssetUseCase(assetRepo domain.AssetRepository) *DeleteAssetUseCase {
-	return &DeleteAssetUseCase{assetRepo: assetRepo}
+func NewDeleteAssetUseCase(
+	assetRepo domain.MOEXAssetRepository,
+) *DeleteAssetUseCase {
+	return &DeleteAssetUseCase{
+		assetRepo: assetRepo,
+	}
 }
 
-func (u *DeleteAssetUseCase) Execute(ctx context.Context, id string) error {
-	return u.assetRepo.Delete(ctx, id)
+func (u *DeleteAssetUseCase) Execute(
+	ctx context.Context,
+	ticker string,
+) error {
+	return u.assetRepo.Delete(ctx, ticker)
 }

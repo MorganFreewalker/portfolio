@@ -10,6 +10,7 @@ import (
 	"portfolio-backend/internal/domain"
 )
 
+// MOEXClient implements FiatClient, DividendsClient, SecuritiesFetcher, and BondPaymentsClient interfaces
 type MOEXClient struct {
 	baseURL string
 }
@@ -248,11 +249,10 @@ func (c *MOEXClient) FetchSecurities(ctx context.Context, query string) ([]domai
 		}
 
 		security := domain.Asset{
-			Ticker:      secID,
-			Name:        secName,
-			Type:        assetType,
-			ShortName:   secName,
-			MarketPrice: 0,
+			Ticker:    secID,
+			Name:      secName,
+			Type:      assetType,
+			ShortName: secName,
 		}
 
 		securities = append(securities, security)

@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "ticker": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ticker of the security"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the security"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["STOCK", "BOND", "CRYPTO"],
+      "description": "Type of asset"
+    },
+    "quantity": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Number of shares"
+    },
+    "averagePrice": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Average purchase price"
+    }
+  },
+  "required": ["ticker", "name", "type", "quantity", "averagePrice"],
+  "additionalProperties": false
+}

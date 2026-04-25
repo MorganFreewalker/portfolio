@@ -24,12 +24,22 @@ func (m *mockRepo) FindByTicker(ctx context.Context, ticker string) (*domain.Ass
 	return nil, nil
 }
 
+func (m *mockRepo) FindBySymbol(ctx context.Context, symbol string) (*domain.Asset, error) {
+	return m.FindByTicker(ctx, symbol)
+}
+
 func (m *mockRepo) Upsert(ctx context.Context, asset *domain.Asset) error {
 	m.assets = append(m.assets, *asset)
 	return nil
 }
 
-func (m *mockRepo) Delete(ctx context.Context, id string) error {
+func (m *mockRepo) Delete(ctx context.Context, ticker string) error {
+	for i, a := range m.assets {
+		if a.Ticker == ticker {
+			m.assets = append(m.assets[:i], m.assets[i+1:]...)
+			return nil
+		}
+	}
 	return nil
 }
 
@@ -52,7 +62,7 @@ func (m *mockFiatClient) FetchPrice(ctx context.Context, ticker string, assetTyp
 }
 
 func TestGetPortfolioUseCase(t *testing.T) {
-	repo := &mockRepo{
+	moexRepo := &mockRepo{
 		assets: []domain.Asset{
 			{
 				ID:              "1",
@@ -66,11 +76,11 @@ func TestGetPortfolioUseCase(t *testing.T) {
 			},
 		},
 	}
+	binanceRepo := &mockRepo{}
 	cryptoCli := &mockCryptoClient{price: 0}
 	fiatCli := &mockFiatClient{price: 315.5}
-	assetEnricher := NewAssetEnricherService()
 
-	uc := NewGetPortfolioUseCase(repo, cryptoCli, fiatCli, assetEnricher)
+	uc := NewGetPortfolioUseCase(moexRepo, binanceRepo, cryptoCli, fiatCli)
 
 	portfolio, err := uc.Execute(context.Background())
 	if err != nil {
@@ -83,11 +93,12 @@ func TestGetPortfolioUseCase(t *testing.T) {
 }
 
 func TestSyncAssetsUseCase(t *testing.T) {
-	repo := &mockRepo{assets: []domain.Asset{}}
+	moexRepo := &mockRepo{assets: []domain.Asset{}}
+	binanceRepo := &mockRepo{assets: []domain.Asset{}}
+	cryptoCli := &mockCryptoClient{price: 0}
 	fiatCli := &mockFiatClient{price: 300}
-	assetEnricher := NewAssetEnricherService()
 
-	uc := NewSyncAssetsUseCase(repo, fiatCli, assetEnricher)
+	uc := NewSyncAssetsUseCase(moexRepo, binanceRepo, cryptoCli, fiatCli)
 
 	synced, errors := uc.Execute(context.Background())
 
@@ -101,10 +112,9 @@ func TestSyncAssetsUseCase(t *testing.T) {
 }
 
 func TestCreateAssetUseCase(t *testing.T) {
-	repo := &mockRepo{assets: []domain.Asset{}}
-	assetEnricher := NewAssetEnricherService()
+	moexRepo := &mockRepo{assets: []domain.Asset{}}
 
-	uc := NewCreateAssetUseCase(repo, assetEnricher)
+	uc := NewCreateAssetUseCase(moexRepo)
 
 	asset, err := uc.Execute(context.Background(), "AAPL", "Apple Inc.", domain.AssetTypeStock, 50, 150)
 	if err != nil {
@@ -115,13 +125,13 @@ func TestCreateAssetUseCase(t *testing.T) {
 		t.Errorf("Expected ticker AAPL, got %s", asset.Ticker)
 	}
 
-	if len(repo.assets) != 1 {
-		t.Errorf("Expected 1 asset in repo, got %d", len(repo.assets))
+	if len(moexRepo.assets) != 1 {
+		t.Errorf("Expected 1 asset in repo, got %d", len(moexRepo.assets))
 	}
 }
 
 func TestUpdateAssetUseCase(t *testing.T) {
-	repo := &mockRepo{
+	moexRepo := &mockRepo{
 		assets: []domain.Asset{
 			{
 				ID:           "1",
@@ -134,9 +144,8 @@ func TestUpdateAssetUseCase(t *testing.T) {
 			},
 		},
 	}
-	assetEnricher := NewAssetEnricherService()
 
-	uc := NewUpdateAssetUseCase(repo, assetEnricher)
+	uc := NewUpdateAssetUseCase(moexRepo)
 
 	updates := map[string]interface{}{
 		"quantity":     float64(200),
@@ -154,7 +163,7 @@ func TestUpdateAssetUseCase(t *testing.T) {
 }
 
 func TestDeleteAssetUseCase(t *testing.T) {
-	repo := &mockRepo{
+	moexRepo := &mockRepo{
 		assets: []domain.Asset{
 			{
 				ID:           "1",
@@ -168,7 +177,7 @@ func TestDeleteAssetUseCase(t *testing.T) {
 		},
 	}
 
-	uc := NewDeleteAssetUseCase(repo)
+	uc := NewDeleteAssetUseCase(moexRepo)
 
 	err := uc.Execute(context.Background(), "SBER")
 	if err != nil {
@@ -178,19 +187,17 @@ func TestDeleteAssetUseCase(t *testing.T) {
 
 func TestGetSecuritiesInfoUseCase(t *testing.T) {
 	fiatCli := &mockFiatClient{price: 300}
-	cryptoCli := &mockCryptoClient{price: 65000}
-	assetEnricher := NewAssetEnricherService()
-	assetRepo := &mockRepo{assets: []domain.Asset{}}
 
-	uc := NewGetSecuritiesInfoUseCase(fiatCli, cryptoCli, assetEnricher, assetRepo)
+	uc := NewGetSecuritiesInfoUseCase(fiatCli)
 
 	assets, err := uc.Execute(context.Background())
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
 
-	if len(assets) != 6 {
-		t.Errorf("Expected 6 assets, got %d", len(assets))
+	// Verify assets were fetched and priced
+	if len(assets) != 7 {
+		t.Errorf("Expected 7 assets, got %d", len(assets))
 	}
 
 	for _, asset := range assets {
@@ -210,11 +217,12 @@ func (m *MockMOEXClient) FetchPrice(ctx context.Context, ticker string, assetTyp
 }
 
 func TestSyncAssetsUseCase_HTTP_Mock(t *testing.T) {
-	repo := &mockRepo{assets: []domain.Asset{}}
+	moexRepo := &mockRepo{assets: []domain.Asset{}}
+	binanceRepo := &mockRepo{assets: []domain.Asset{}}
 	mockMoex := &MockMOEXClient{}
-	assetEnricher := NewAssetEnricherService()
+	cryptoCli := &mockCryptoClient{price: 0}
 
-	uc := NewSyncAssetsUseCase(repo, mockMoex, assetEnricher)
+	uc := NewSyncAssetsUseCase(moexRepo, binanceRepo, cryptoCli, mockMoex)
 
 	synced, errors := uc.Execute(context.Background())
 

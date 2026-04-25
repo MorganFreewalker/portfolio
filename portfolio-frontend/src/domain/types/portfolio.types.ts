@@ -18,13 +18,48 @@ export interface Asset {
 
 export interface Portfolio {
   id: string;
-  assets: Asset[];
+  assets: PortfolioAssets;
   totalBalance: number;
   totalCostBasis: number;
   totalPnL: number;
   totalPnLPercent: number;
   lastSyncAt?: string | null;
   assetCount: number;
+}
+
+export interface PortfolioAssets {
+  moex: Asset[];
+  binance: Asset[];
+}
+
+export interface RealEstateAsset {
+  id: string;
+  name: string;
+  type: string;
+  location: string;
+  area: number;
+  pricePerUnit: number;
+  quantity: number;
+  totalValue: number;
+  currency: string;
+  portfolioId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleAsset {
+  id: string;
+  name: string;
+  type: string;
+  brand: string;
+  model: string;
+  year: number;
+  vin?: string;
+  price: number;
+  currency: string;
+  portfolioId: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PortfolioResponse {
