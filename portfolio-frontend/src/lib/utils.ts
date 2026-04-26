@@ -56,9 +56,13 @@ export function formatUSD(value: number): string {
   }).format(value);
 }
 
-export function convertRUBtoUSD(rub: number): number {
-  return rub / RUB_TO_USD_RATE;
-}
+export function convertRUBtoUSD(rub: number, rate: number = 95.0): number {
+  return rub / rate;
+ }
+
+export function getFallbackCurrencyRate(): number {
+  return 95.0;
+ }
 
 export function getClientEnvironment() {
   return {

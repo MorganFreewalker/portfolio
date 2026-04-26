@@ -95,7 +95,7 @@
           "specs": [
             {
               "title": "should load dashboard with portfolio data",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -108,18 +108,58 @@
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2364,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 10576,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText(/Loading portfolio/i)\nExpected: hidden\nReceived: visible\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/Loading portfolio/i)\u001b[22m\n\u001b[2m    14 × locator resolved to <p class=\"MuiTypography-root MuiTypography-body1 css-1t8pbu5\">Loading portfolio...</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText(/Loading portfolio/i)\nExpected: hidden\nReceived: visible\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/Loading portfolio/i)\u001b[22m\n\u001b[2m    14 × locator resolved to <p class=\"MuiTypography-root MuiTypography-body1 css-1t8pbu5\">Loading portfolio...</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:7:56",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 56,
+                          "line": 7
+                        },
+                        "snippet": "   5 |     await page.goto('/');\n   6 |     \n>  7 |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });\n     |                                                        ^\n   8 |     \n   9 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n  10 |   });"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 56,
+                            "line": 7
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText(/Loading portfolio/i)\nExpected: hidden\nReceived: visible\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/Loading portfolio/i)\u001b[22m\n\u001b[2m    14 × locator resolved to <p class=\"MuiTypography-root MuiTypography-body1 css-1t8pbu5\">Loading portfolio...</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n   5 |     await page.goto('/');\n   6 |     \n>  7 |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });\n     |                                                        ^\n   8 |     \n   9 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n  10 |   });\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:7:56"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:19.825Z",
+                      "startTime": "2026-04-25T15:21:02.269Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 56,
+                        "line": 7
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-766aa3f78de1395550b7",
@@ -129,7 +169,7 @@
             },
             {
               "title": "should display portfolio summary stats",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -140,20 +180,60 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 1,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2335,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5373,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Portfolio Dashboard' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Portfolio Dashboard' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:15:78",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 78,
+                          "line": 15
+                        },
+                        "snippet": "  13 |     await page.goto('/');\n  14 |     \n> 15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n     |                                                                              ^\n  16 |     \n  17 |     await expect(page.getByText('Total Balance')).toBeVisible();\n  18 |     await expect(page.getByText('Total PnL')).toBeVisible();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 78,
+                            "line": 15
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Portfolio Dashboard' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })\u001b[22m\n\n\n  13 |     await page.goto('/');\n  14 |     \n> 15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n     |                                                                              ^\n  16 |     \n  17 |     await expect(page.getByText('Total Balance')).toBeVisible();\n  18 |     await expect(page.getByText('Total PnL')).toBeVisible();\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:15:78"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:22.258Z",
+                      "startTime": "2026-04-25T15:21:13.343Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 78,
+                        "line": 15
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-c563f95693488299db16",
@@ -163,7 +243,7 @@
             },
             {
               "title": "should display asset allocation chart",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -174,20 +254,60 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 2,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2358,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5382,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Asset Allocation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Asset Allocation' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Asset Allocation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Asset Allocation' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:25:75",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 75,
+                          "line": 25
+                        },
+                        "snippet": "  23 |     await page.goto('/');\n  24 |     \n> 25 |     await expect(page.getByRole('heading', { name: 'Asset Allocation' })).toBeVisible();\n     |                                                                           ^\n  26 |     \n  27 |     const chartSection = page.locator('h5:has-text(\"Asset Allocation\")').locator('..');\n  28 |     await expect(chartSection).toBeVisible();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 75,
+                            "line": 25
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Asset Allocation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Asset Allocation' })\u001b[22m\n\n\n  23 |     await page.goto('/');\n  24 |     \n> 25 |     await expect(page.getByRole('heading', { name: 'Asset Allocation' })).toBeVisible();\n     |                                                                           ^\n  26 |     \n  27 |     const chartSection = page.locator('h5:has-text(\"Asset Allocation\")').locator('..');\n  28 |     await expect(chartSection).toBeVisible();\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:25:75"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:24.603Z",
+                      "startTime": "2026-04-25T15:21:19.208Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 75,
+                        "line": 25
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-dbacba2283e4966298b6",
@@ -197,7 +317,7 @@
             },
             {
               "title": "should display projected returns chart",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -208,20 +328,60 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 3,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2340,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5392,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:36:104",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 104,
+                          "line": 36
+                        },
+                        "snippet": "  34 |     await page.goto('/');\n  35 |     \n> 36 |     await expect(page.getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })).toBeVisible();\n     |                                                                                                        ^\n  37 |   });\n  38 |\n  39 |   test('should display asset table with 5 assets', async ({ page }) => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 104,
+                            "line": 36
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\u001b[22m\n\n\n  34 |     await page.goto('/');\n  35 |     \n> 36 |     await expect(page.getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })).toBeVisible();\n     |                                                                                                        ^\n  37 |   });\n  38 |\n  39 |   test('should display asset table with 5 assets', async ({ page }) => {\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:36:104"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:26.970Z",
+                      "startTime": "2026-04-25T15:21:25.085Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 104,
+                        "line": 36
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-f0b68b8a587cf1d35449",
@@ -231,7 +391,7 @@
             },
             {
               "title": "should display asset table with 5 assets",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -242,20 +402,60 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 4,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2329,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5380,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Assets' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Assets' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Assets' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Assets' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:42:65",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 65,
+                          "line": 42
+                        },
+                        "snippet": "  40 |     await page.goto('/');\n  41 |     \n> 42 |     await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible();\n     |                                                                 ^\n  43 |     \n  44 |     await expect(page.getByRole('rowheader', { name: 'SBER' })).toBeVisible();\n  45 |     await expect(page.getByRole('rowheader', { name: 'GAZP' })).toBeVisible();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 65,
+                            "line": 42
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Assets' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Assets' })\u001b[22m\n\n\n  40 |     await page.goto('/');\n  41 |     \n> 42 |     await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible();\n     |                                                                 ^\n  43 |     \n  44 |     await expect(page.getByRole('rowheader', { name: 'SBER' })).toBeVisible();\n  45 |     await expect(page.getByRole('rowheader', { name: 'GAZP' })).toBeVisible();\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:42:65"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:29.317Z",
+                      "startTime": "2026-04-25T15:21:30.965Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 65,
+                        "line": 42
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-7ecaef1548aeba0455a6",
@@ -265,7 +465,7 @@
             },
             {
               "title": "should show sync button",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -276,20 +476,60 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 5,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2339,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5376,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /sync/i })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /sync/i })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:55:30",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 30,
+                          "line": 55
+                        },
+                        "snippet": "  53 |     \n  54 |     const syncButton = page.getByRole('button', { name: /sync/i });\n> 55 |     await expect(syncButton).toBeVisible();\n     |                              ^\n  56 |   });\n  57 | });\n  58 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 30,
+                            "line": 55
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /sync/i })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n\n\n  53 |     \n  54 |     const syncButton = page.getByRole('button', { name: /sync/i });\n> 55 |     await expect(syncButton).toBeVisible();\n     |                              ^\n  56 |   });\n  57 | });\n  58 |\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:55:30"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:31.653Z",
+                      "startTime": "2026-04-25T15:21:36.838Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 30,
+                        "line": 55
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-da58cbb50e740d2d72a9",
@@ -299,7 +539,7 @@
             },
             {
               "title": "should load dashboard with portfolio data",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -310,20 +550,60 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 7,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2877,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 10773,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText(/Loading portfolio/i)\nExpected: hidden\nReceived: visible\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/Loading portfolio/i)\u001b[22m\n\u001b[2m    14 × locator resolved to <p class=\"MuiTypography-root MuiTypography-body1 css-1t8pbu5\">Loading portfolio...</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText(/Loading portfolio/i)\nExpected: hidden\nReceived: visible\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/Loading portfolio/i)\u001b[22m\n\u001b[2m    14 × locator resolved to <p class=\"MuiTypography-root MuiTypography-body1 css-1t8pbu5\">Loading portfolio...</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:7:56",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 56,
+                          "line": 7
+                        },
+                        "snippet": "   5 |     await page.goto('/');\n   6 |     \n>  7 |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });\n     |                                                        ^\n   8 |     \n   9 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n  10 |   });"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 56,
+                            "line": 7
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText(/Loading portfolio/i)\nExpected: hidden\nReceived: visible\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/Loading portfolio/i)\u001b[22m\n\u001b[2m    14 × locator resolved to <p class=\"MuiTypography-root MuiTypography-body1 css-1t8pbu5\">Loading portfolio...</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n   5 |     await page.goto('/');\n   6 |     \n>  7 |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });\n     |                                                        ^\n   8 |     \n   9 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n  10 |   });\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:7:56"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:38.113Z",
+                      "startTime": "2026-04-25T15:22:14.330Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 56,
+                        "line": 7
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-59dab32742998acc2281",
@@ -333,7 +613,7 @@
             },
             {
               "title": "should display portfolio summary stats",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -344,20 +624,60 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 8,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2499,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5724,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Portfolio Dashboard' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Portfolio Dashboard' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:15:78",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 78,
+                          "line": 15
+                        },
+                        "snippet": "  13 |     await page.goto('/');\n  14 |     \n> 15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n     |                                                                              ^\n  16 |     \n  17 |     await expect(page.getByText('Total Balance')).toBeVisible();\n  18 |     await expect(page.getByText('Total PnL')).toBeVisible();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 78,
+                            "line": 15
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Portfolio Dashboard' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })\u001b[22m\n\n\n  13 |     await page.goto('/');\n  14 |     \n> 15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();\n     |                                                                              ^\n  16 |     \n  17 |     await expect(page.getByText('Total Balance')).toBeVisible();\n  18 |     await expect(page.getByText('Total PnL')).toBeVisible();\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:15:78"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:41.378Z",
+                      "startTime": "2026-04-25T15:22:26.562Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 78,
+                        "line": 15
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-b0f4269c29c0335a35e3",
@@ -367,7 +687,7 @@
             },
             {
               "title": "should display asset allocation chart",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -378,20 +698,60 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 9,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2481,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5716,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Asset Allocation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Asset Allocation' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Asset Allocation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Asset Allocation' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:25:75",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 75,
+                          "line": 25
+                        },
+                        "snippet": "  23 |     await page.goto('/');\n  24 |     \n> 25 |     await expect(page.getByRole('heading', { name: 'Asset Allocation' })).toBeVisible();\n     |                                                                           ^\n  26 |     \n  27 |     const chartSection = page.locator('h5:has-text(\"Asset Allocation\")').locator('..');\n  28 |     await expect(chartSection).toBeVisible();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 75,
+                            "line": 25
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Asset Allocation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Asset Allocation' })\u001b[22m\n\n\n  23 |     await page.goto('/');\n  24 |     \n> 25 |     await expect(page.getByRole('heading', { name: 'Asset Allocation' })).toBeVisible();\n     |                                                                           ^\n  26 |     \n  27 |     const chartSection = page.locator('h5:has-text(\"Asset Allocation\")').locator('..');\n  28 |     await expect(chartSection).toBeVisible();\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:25:75"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:43.887Z",
+                      "startTime": "2026-04-25T15:22:33.497Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 75,
+                        "line": 25
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-51be8b5c018400692309",
@@ -401,7 +761,7 @@
             },
             {
               "title": "should display projected returns chart",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -412,20 +772,60 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 10,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2458,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5715,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:36:104",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 104,
+                          "line": 36
+                        },
+                        "snippet": "  34 |     await page.goto('/');\n  35 |     \n> 36 |     await expect(page.getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })).toBeVisible();\n     |                                                                                                        ^\n  37 |   });\n  38 |\n  39 |   test('should display asset table with 5 assets', async ({ page }) => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 104,
+                            "line": 36
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })\u001b[22m\n\n\n  34 |     await page.goto('/');\n  35 |     \n> 36 |     await expect(page.getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })).toBeVisible();\n     |                                                                                                        ^\n  37 |   });\n  38 |\n  39 |   test('should display asset table with 5 assets', async ({ page }) => {\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:36:104"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:46.378Z",
+                      "startTime": "2026-04-25T15:22:40.392Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 104,
+                        "line": 36
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-7107023fc0cf75bd5013",
@@ -435,7 +835,7 @@
             },
             {
               "title": "should display asset table with 5 assets",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -446,20 +846,60 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 11,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2500,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5722,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Assets' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Assets' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Assets' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Assets' })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:42:65",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 65,
+                          "line": 42
+                        },
+                        "snippet": "  40 |     await page.goto('/');\n  41 |     \n> 42 |     await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible();\n     |                                                                 ^\n  43 |     \n  44 |     await expect(page.getByRole('rowheader', { name: 'SBER' })).toBeVisible();\n  45 |     await expect(page.getByRole('rowheader', { name: 'GAZP' })).toBeVisible();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 65,
+                            "line": 42
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Assets' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Assets' })\u001b[22m\n\n\n  40 |     await page.goto('/');\n  41 |     \n> 42 |     await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible();\n     |                                                                 ^\n  43 |     \n  44 |     await expect(page.getByRole('rowheader', { name: 'SBER' })).toBeVisible();\n  45 |     await expect(page.getByRole('rowheader', { name: 'GAZP' })).toBeVisible();\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:42:65"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:48.843Z",
+                      "startTime": "2026-04-25T15:22:47.316Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 65,
+                        "line": 42
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-b44d7c9a84a373ce6429",
@@ -469,7 +909,7 @@
             },
             {
               "title": "should show sync button",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -480,20 +920,60 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 12,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 2502,
-                      "errors": [],
+                      "status": "failed",
+                      "duration": 5730,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /sync/i })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /sync/i })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:55:30",
+                        "location": {
+                          "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                          "column": 30,
+                          "line": 55
+                        },
+                        "snippet": "  53 |     \n  54 |     const syncButton = page.getByRole('button', { name: /sync/i });\n> 55 |     await expect(syncButton).toBeVisible();\n     |                              ^\n  56 |   });\n  57 | });\n  58 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 30,
+                            "line": 55
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /sync/i })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n\n\n  53 |     \n  54 |     const syncButton = page.getByRole('button', { name: /sync/i });\n> 55 |     await expect(syncButton).toBeVisible();\n     |                              ^\n  56 |   });\n  57 | });\n  58 |\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:55:30"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:51.350Z",
+                      "startTime": "2026-04-25T15:22:54.220Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                        "column": 30,
+                        "line": 55
+                      }
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-9b33f7243b558a325979",
@@ -511,7 +991,7 @@
           "specs": [
             {
               "title": "should sync assets when sync button clicked",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -522,20 +1002,52 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 6,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 3708,
-                      "errors": [],
+                      "status": "timedOut",
+                      "duration": 31144,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 22,
+                            "line": 67
+                          },
+                          "message": "Error: locator.click: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n\n\n  65 |     // Click sync and verify it completes without throwing an error\n  66 |     // The sync status message may not appear due to async timing\n> 67 |     await syncButton.click();\n     |                      ^\n  68 |     \n  69 |     // Verify the button state returns to non-syncing\n  70 |     await expect(syncButton).not.toHaveText('Syncing...');\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:67:22"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:34.000Z",
+                      "startTime": "2026-04-25T15:21:42.699Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-chromium/error-context.md"
+                        }
+                      ]
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-1a04afc45ba25dc0bb3a",
@@ -545,7 +1057,7 @@
             },
             {
               "title": "should sync assets when sync button clicked",
-              "ok": true,
+              "ok": false,
               "tags": [],
               "tests": [
                 {
@@ -556,20 +1068,52 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 1,
+                      "workerIndex": 13,
                       "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 5912,
-                      "errors": [],
+                      "status": "timedOut",
+                      "duration": 30079,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts",
+                            "column": 22,
+                            "line": 67
+                          },
+                          "message": "Error: locator.click: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /sync/i })\u001b[22m\n\n\n  65 |     // Click sync and verify it completes without throwing an error\n  66 |     // The sync status message may not appear due to async timing\n> 67 |     await syncButton.click();\n     |                      ^\n  68 |     \n  69 |     // Verify the button state returns to non-syncing\n  70 |     await expect(syncButton).not.toHaveText('Syncing...');\n    at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:67:22"
+                        }
+                      ],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-04-09T08:01:53.860Z",
+                      "startTime": "2026-04-25T15:23:01.134Z",
                       "annotations": [],
-                      "attachments": []
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/d3x73r/workspace/my/portfolio/portfolio-frontend/test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-firefox/error-context.md"
+                        }
+                      ]
                     }
                   ],
-                  "status": "expected"
+                  "status": "unexpected"
                 }
               ],
               "id": "90cda532ab82d274b30b-e6a99cab7284d7176c7c",
@@ -584,11 +1128,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-04-09T08:01:19.439Z",
-    "duration": 40721.776,
-    "expected": 14,
+    "startTime": "2026-04-25T15:21:01.869Z",
+    "duration": 150135.28,
+    "expected": 0,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 14,
     "flaky": 0
   }
 }

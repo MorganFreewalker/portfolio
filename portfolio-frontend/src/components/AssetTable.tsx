@@ -143,13 +143,13 @@ export default function AssetTable({ assets, onSync }: AssetTableProps) {
                console.error('Failed to fetch asset info:', err);
              }
 
-             console.log('After update, newAsset:', newAsset);
-             setTickerError('');
-          } else {
-            console.warn('No suggestion found for ticker:', selectedTicker, 'Available:', tickerSuggestionsRef.current.map(s => s.ticker));
-          }
-        }
-      }, []);
+          console.log('After update, newAsset:', newAsset);
+              setTickerError('');
+           } else {
+             console.warn('No suggestion found for ticker:', selectedTicker, 'Available:', tickerSuggestionsRef.current.map(s => s.ticker));
+           }
+         }
+       }, [newAsset]);
 
   // Filter names based on selected type
   useEffect(() => {

@@ -55,6 +55,123 @@ This project follows **Domain-Driven Design (DDD)** with **Clean Architecture** 
  └─────────────┘
 ```
 
+### System Architecture (Mermaid)
+
+```mermaid
+flowchart TB
+    subgraph "Frontend - Next.js"
+        UI[React Components<br/>Dashboard, Charts, Tables]
+        RQ[TanStack Query]
+        API_F[API Client]
+    end
+
+    subgraph "Backend - Go"
+        Router[Gorilla Mux Router]
+        Handlers[HTTP Handlers]
+        UseCases[Use Cases Layer]
+    end
+
+    subgraph "Domain Layer"
+        Entities[Entities: Asset, Portfolio]
+        Repos[Repository Interfaces]
+        Services[Domain Services]
+    end
+
+    subgraph "Data Layer"
+        RepoImpl[Repository Implementation<br/>GORM + SQLite]
+        MOEX[MOEX API Client]
+        Binance[Binance API Client]
+    end
+
+    subgraph "External APIs"
+        MOEX_API[MOEX ISS XML API]
+            BINANCE_API[Binance API]
+    end
+
+    UI --> RQ
+    RQ --> API_F
+    API_F -->|HTTP /api/v1/*| Router
+    Router --> Handlers
+    Handlers --> UseCases
+    UseCases --> Entities
+    UseCases --> Repos
+    Repos --> RepoImpl
+    RepoImpl -->|Read/Write| DB[(SQLite Database)]
+    UseCases --> MOEX
+    UseCases --> Binance
+    MOEX -->|REST/XML| MOEX_API
+    Binance -->|REST/JSON| BINANCE_API
+
+    style Frontend fill:#e1f5fe
+    style Backend fill:#fff3e0
+    style Domain Layer fill:#f3e5f5
+    style Data Layer fill:#e8f5e9
+    style External APIs fill:#ffebee
+```
+
+### Clean Architecture Flow (Mermaid)
+
+```mermaid
+flowchart BT
+    subgraph outer["Outer Layers: Frameworks & Tools"]
+        Presentation["Presentation Layer<br/>HTTP Handlers / React Components"]
+    end
+
+    subgraph middle["Intermediate Layer: Adaptation"]
+        Data["Data Layer<br/>Repository Implementations / API Clients"]
+    end
+
+    subgraph inner["Innermost Layer: Business Rules"]
+        Domain["Domain Layer<br/>Entities / Use Cases / Interfaces"]
+    end
+
+    Presentation -->|Depends on| Domain
+    Data -->|Implements| Domain
+
+    classDef inner fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef middle fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef outer fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    
+    class inner inner
+    class middle middle
+    class outer outer
+```
+
+### Component Tree (Mermaid)
+
+```mermaid
+mindmap
+  root((Portfolio App))
+    Layout
+      ThemeWrapper
+      App Bar
+        SyncButton
+    Dashboard
+      KPICards
+        Total Balance
+        Cost Basis
+        PnL Absolute
+        PnL Percent
+    Charts
+      AllocationChart
+        Assets by Type
+      CurrencyChart
+        Assets by Currency
+      ProjectedReturnsChart
+        7% Annual Growth
+    AssetTable
+      Columns
+        Ticker
+        Type
+        Quantity
+        Avg Price
+        Market Price
+        PnL
+    Footer
+      Last Sync Time
+      Version
+```
+
 ## Technology Stack
 
 ### Backend

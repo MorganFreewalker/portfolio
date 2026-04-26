@@ -52,7 +52,7 @@ export default function EventsTable({ assets }: EventsTableProps) {
          if (asset.type === 'STOCK') {
            try {
              const response = await portfolioApi.getDividends(asset.ticker);
-             const dividends = response.data.dividends || [];
+              const dividends = response.dividends || [];
              return dividends.map((d: Dividend): Event => ({
               date: d.registryclosedate,
               ticker: asset.ticker,
@@ -76,7 +76,7 @@ export default function EventsTable({ assets }: EventsTableProps) {
               throw new Error(`Failed to fetch bond payments: ${response.statusText}`);
             }
             const data = await response.json();
-            return (data.data.couponpayments || []).map((cp: CouponPayment): Event => ({
+            return (data.couponpayments || []).map((cp: CouponPayment): Event => ({
               date: cp.paymentdate,
               ticker: asset.ticker,
               name: asset.name,

@@ -18,21 +18,103 @@
 
 ---
 
-## Clean Architecture Layers
+## Diagrams
 
+### Database Schema (ER Diagram)
+
+```mermaid
+erDiagram
+    ASSETS {
+        string id PK
+        string ticker UK
+        string name
+        string type
+        float quantity
+        float average_price
+        float market_price
+        float nullable bond_coupon_value
+        datetime nullable last_sync_at
+        datetime created_at
+        datetime updated_at
+    }
+    
+    ASSETS ||--o| ASSETS : "" 
+    
+    note for ASSETS
+      type: STOCK | BOND | CRYPTO
+      UK: Unique constraint on ticker
+      PK: Primary key
+    end note
 ```
- ┌─────────────┐
- │ Presentation│───▶ Controllers (Go) / Components (React)
- └──────┬──────┘
-        ▼
- ┌─────────────┐
- │   Domain    │───▶ Use Cases, Interfaces, Entities
- └──────┬──────┘
-        ▼
- ┌─────────────┐
- │    Data     │───▶ Repositories, API Clients
- └─────────────┘
+
+### Data Flow (Backend Request Processing)
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Router
+    participant Handler
+    participant UseCase
+    participant Repository
+    participant Database
+    participant ExternalAPI
+
+    Client->>Router: GET /api/v1/portfolio
+    Router->>Handler: Route to GetPortfolioHandler
+    Handler->>UseCase: Execute GetPortfolioUseCase
+    UseCase->>Repository: FindAll(ctx)
+    Repository->>Database: SELECT * FROM assets
+    Database-->>Repository: Asset records
+    Repository-->>UseCase: []domain.Asset
+    alt Crypto assets found
+        UseCase->>ExternalAPI: GET Binance price
+        ExternalAPI-->>UseCase: Crypto price
+    end
+    alt MOEX assets found
+        UseCase->>ExternalAPI: GET MOEX XML
+        ExternalAPI-->>UseCase: Security data
+    end
+    UseCase->>UseCase: Calculate portfolio totals
+    UseCase-->>Handler: *domain.Portfolio
+    Handler-->>Client: JSON response
 ```
+
+### Portfolio Sync Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant UseCase
+    participant Repo
+    participant MOEX
+    participant DB
+
+    User->>Frontend: Click "Sync Now"
+    Frontend->>Frontend: Set loading state
+    Frontend->>Backend: POST /api/v1/sync/assets
+    Backend->>UseCase: Execute SyncAssetsUseCase
+    
+    loop For each asset
+        UseCase->>MOEX: GET security price by ticker
+        MOEX-->>UseCase: XML response with price
+        UseCase->>UseCase: Parse XML data
+        UseCase->>Repo: Upsert(asset)
+        Repo->>DB: INSERT OR UPDATE
+        DB-->>Repo: Success
+        Repo-->>UseCase: Success
+    end
+    
+    UseCase->>UseCase: Return syncedCount, errors
+    UseCase-->>Backend: SyncResult
+    Backend-->>Frontend: JSON {success, count}
+    Frontend->>Frontend: Refetch portfolio
+    Frontend-->>User: Update UI with new prices
+```
+
+
+---
 
 ## Dependency Rule
 

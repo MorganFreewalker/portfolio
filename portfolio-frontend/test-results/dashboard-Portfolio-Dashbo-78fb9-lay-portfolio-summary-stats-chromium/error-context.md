@@ -12,14 +12,28 @@
 # Error details
 
 ```
-Test timeout of 30000ms exceeded.
-```
+Error: expect(locator).toBeVisible() failed
 
-```
-Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+Locator: getByRole('heading', { name: 'Portfolio Dashboard' })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
 Call log:
-  - navigating to "http://localhost:3000/", waiting until "load"
+  - Expect "toBeVisible" with timeout 5000ms
+  - waiting for getByRole('heading', { name: 'Portfolio Dashboard' })
 
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - button "Русский" [ref=e5] [cursor=pointer]:
+      - img [ref=e6]
+    - paragraph [ref=e9]: Loading portfolio...
+  - alert [ref=e10]
 ```
 
 # Test source
@@ -37,10 +51,10 @@ Call log:
   10 |   });
   11 | 
   12 |   test('should display portfolio summary stats', async ({ page }) => {
-> 13 |     await page.goto('/');
-     |                ^ Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+  13 |     await page.goto('/');
   14 |     
-  15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();
+> 15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();
+     |                                                                              ^ Error: expect(locator).toBeVisible() failed
   16 |     
   17 |     await expect(page.getByText('Total Balance')).toBeVisible();
   18 |     await expect(page.getByText('Total PnL')).toBeVisible();

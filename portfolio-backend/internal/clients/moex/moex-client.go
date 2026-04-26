@@ -2,22 +2,34 @@ package moex
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"net/http"
+	"os"
 
 	"portfolio-backend/internal/domain"
 )
 
 // MOEXClient implements FiatClient, DividendsClient, SecuritiesFetcher, and BondPaymentsClient interfaces
 type MOEXClient struct {
-	baseURL string
+	baseURL    string
+	httpClient *http.Client
 }
 
 func NewMOEXClient() *MOEXClient {
+	// Skip TLS verification for dev environment (Alpine lacks CA certs)
+	insecureSkipVerify := os.Getenv("INSECURE_SKIP_VERIFY") == "true" || os.Getenv("INSECURE_SKIP_VERIFY") == "1"
+	httpClient := &http.Client{
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: insecureSkipVerify},
+		},
+	}
+
 	return &MOEXClient{
-		baseURL: "https://iss.moex.com/iss",
+		baseURL:    "https://iss.moex.com/iss",
+		httpClient: httpClient,
 	}
 }
 
@@ -106,7 +118,7 @@ func (c *MOEXClient) FetchPrice(ctx context.Context, ticker string, assetType do
 		return 0, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		return 0, fmt.Errorf("failed to fetch price: %w", err)
 	}
@@ -160,7 +172,7 @@ func (c *MOEXClient) GetDividends(ctx context.Context, ticker string) (*domain.D
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch dividends: %w", err)
 	}
@@ -210,7 +222,7 @@ func (c *MOEXClient) FetchSecurities(ctx context.Context, query string) ([]domai
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch securities: %w", err)
 	}

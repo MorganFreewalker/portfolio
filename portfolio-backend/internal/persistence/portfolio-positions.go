@@ -14,6 +14,7 @@ import (
 type MOEXPosition struct {
 	ID           string  `gorm:"type:uuid;primaryKey"`
 	Ticker       string  `gorm:"type:varchar(255);uniqueIndex"`
+	Type         string  `gorm:"type:varchar(50)"`
 	Quantity     float64 `gorm:"type:real;default:0"`
 	AveragePrice float64 `gorm:"type:real;default:0"`
 	MarketPrice  float64 `gorm:"type:real;default:0"`
@@ -28,6 +29,7 @@ func (p *MOEXPosition) ToDomain() *domain.Asset {
 	return &domain.Asset{
 		ID:           p.ID,
 		Ticker:       p.Ticker,
+		Type:         domain.AssetType(p.Type),
 		Quantity:     p.Quantity,
 		AveragePrice: p.AveragePrice,
 		MarketPrice:  p.MarketPrice,
@@ -43,6 +45,7 @@ func FromMOEXPosition(asset *domain.Asset) *MOEXPosition {
 	return &MOEXPosition{
 		ID:           asset.ID,
 		Ticker:       asset.Ticker,
+		Type:         string(asset.Type),
 		Quantity:     asset.Quantity,
 		AveragePrice: asset.AveragePrice,
 		MarketPrice:  asset.MarketPrice,

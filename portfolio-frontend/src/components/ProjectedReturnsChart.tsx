@@ -19,7 +19,7 @@ import { portfolioApi } from '@/lib/api-client';
 import { Asset } from '@/domain/types/portfolio.types';
 import { useTranslation } from '@/lib/translation';
 
-import { Dividend, CouponPayment, AmortizationPayment, DividendsResponse, BondPaymentsResponse } from '@/lib/api-client';
+import { Dividend, CouponPayment, AmortizationPayment } from '@/lib/api-client';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
@@ -59,7 +59,7 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
           if (asset.type === 'STOCK') {
             try {
               const response = await portfolioApi.getDividends(asset.ticker);
-              dividendsMap[asset.ticker] = response.data.dividends || [];
+              dividendsMap[asset.ticker] = response.dividends || [];
             } catch {
               dividendsMap[asset.ticker] = [];
             }
@@ -80,7 +80,7 @@ const ProjectedReturnsChart: React.FC<ProjectedReturnsChartProps> = ({ assets })
           if (asset.type === 'BOND') {
             try {
                const response = await portfolioApi.getBondPayments(asset.ticker);
-              bondPaymentsMap[asset.ticker] = response.data;
+               bondPaymentsMap[asset.ticker] = response;
             } catch {
               bondPaymentsMap[asset.ticker] = { couponpayments: [], amortizationpayments: [] };
             }

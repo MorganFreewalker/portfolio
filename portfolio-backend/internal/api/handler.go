@@ -5,80 +5,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 
-	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/go-playground/validator/v10"
 	"github.com/gorilla/mux"
 
 	"portfolio-backend/internal/domain"
 	"portfolio-backend/internal/usecases"
 )
 
-var (
-	createAssetSchema     *jsonschema.Resolved
-	updateAssetSchema     *jsonschema.Resolved
-	deleteAssetSchema     *jsonschema.Resolved
-	getSecuritySchema     *jsonschema.Resolved
-	getHistoricalSchema   *jsonschema.Resolved
-	getBondPaymentsSchema *jsonschema.Resolved
-	getSecuritiesSchema   *jsonschema.Resolved
-	getDividendsSchema    *jsonschema.Resolved
-)
-
-func init() {
-	var err error
-	createAssetSchema, err = loadSchema("schemas/create-asset.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load create-asset schema: %v", err))
-	}
-	updateAssetSchema, err = loadSchema("schemas/update-asset.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load update-asset schema: %v", err))
-	}
-	deleteAssetSchema, err = loadSchema("schemas/delete-asset.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load delete-asset schema: %v", err))
-	}
-	getSecuritySchema, err = loadSchema("schemas/get-security.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load get-security schema: %v", err))
-	}
-	getHistoricalSchema, err = loadSchema("schemas/get-historical.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load get-historical schema: %v", err))
-	}
-	getBondPaymentsSchema, err = loadSchema("schemas/get-bond-payments.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load get-bond-payments schema: %v", err))
-	}
-	getSecuritiesSchema, err = loadSchema("schemas/get-securities.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load get-securities schema: %v", err))
-	}
-	getDividendsSchema, err = loadSchema("schemas/get-dividends.schema.json")
-	if err != nil {
-		panic(fmt.Sprintf("failed to load get-dividends schema: %v", err))
-	}
-}
-
-func loadSchema(path string) (*jsonschema.Resolved, error) {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read schema file: %w", err)
-	}
-
-	schema := new(jsonschema.Schema)
-	if err := json.Unmarshal(content, schema); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal schema: %w", err)
-	}
-
-	resolved, err := schema.Resolve(nil)
-	if err != nil {
-		return nil, fmt.Errorf("failed to resolve schema: %w", err)
-	}
-
-	return resolved, nil
-}
+var validate = validator.New()
 
 type PortfolioAssets struct {
 	MOEX    []Asset `json:"moex"`
@@ -364,38 +299,30 @@ func (h *Handler) getHistorical(w http.ResponseWriter, r *http.Request) {
 	rw.WriteJSON(response)
 }
 
+type CreateAssetRequest struct {
+	Ticker       string  `json:"ticker" validate:"required,max=64"`
+	Name         string  `json:"name" validate:"required,max=128"`
+	Type         string  `json:"type" validate:"required,oneof=STOCK BOND CRYPTO"`
+	Quantity     float64 `json:"quantity" validate:"required,gt=0"`
+	AveragePrice float64 `json:"averagePrice" validate:"required,gt=0"`
+}
+
 func (h *Handler) createAsset(w http.ResponseWriter, r *http.Request) {
 	rw := NewResponseWriter(w)
 
-	var req struct {
-		Ticker       string  `json:"ticker"`
-		Name         string  `json:"name"`
-		Type         string  `json:"type"`
-		Quantity     float64 `json:"quantity"`
-		AveragePrice float64 `json:"averagePrice"`
-	}
+	var req CreateAssetRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		rw.WriteError(http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
-	if req.Ticker == "" || req.Name == "" || req.Type == "" {
-		rw.WriteError(http.StatusBadRequest, "Missing required fields: ticker, name, type")
-		return
-	}
-
-	if err := validateRequest(createAssetSchema, req); err != nil {
-		rw.WriteError(http.StatusBadRequest, err.Error())
+	if err := validate.Struct(req); err != nil {
+		rw.WriteError(http.StatusBadRequest, fmt.Sprintf("Validation error: %v", err))
 		return
 	}
 
 	assetType := domain.AssetType(req.Type)
-	if assetType != domain.AssetTypeStock && assetType != domain.AssetTypeBond && assetType != domain.AssetTypeCrypto {
-		rw.WriteError(http.StatusBadRequest, "Invalid asset type")
-		return
-	}
-
 	ctx := context.Background()
 	asset, err := h.createAssetUC.Execute(ctx, req.Ticker, req.Name, assetType, req.Quantity, req.AveragePrice)
 	if err != nil {
@@ -408,23 +335,25 @@ func (h *Handler) createAsset(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+type UpdateAssetRequest struct {
+	Ticker string                 `json:"ticker" validate:"required,max=64"`
+	Fields map[string]interface{} `json:"fields" validate:"required,min=1,dive,min=1"`
+}
+
 func (h *Handler) updateAsset(w http.ResponseWriter, r *http.Request) {
 	rw := NewResponseWriter(w)
 
 	ctx := context.Background()
 
-	var req struct {
-		Ticker string                 `json:"ticker"`
-		Fields map[string]interface{} `json:"fields"`
-	}
+	var req UpdateAssetRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		rw.WriteError(http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
-	if err := validateRequest(updateAssetSchema, req); err != nil {
-		rw.WriteError(http.StatusBadRequest, err.Error())
+	if err := validate.Struct(req); err != nil {
+		rw.WriteError(http.StatusBadRequest, fmt.Sprintf("Validation error: %v", err))
 		return
 	}
 
@@ -439,6 +368,10 @@ func (h *Handler) updateAsset(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+type DeleteAssetRequest struct {
+	Ticker string `json:"ticker" validate:"required,max=64"`
+}
+
 func (h *Handler) deleteAsset(w http.ResponseWriter, r *http.Request) {
 	rw := NewResponseWriter(w)
 	vars := mux.Vars(r)
@@ -446,12 +379,10 @@ func (h *Handler) deleteAsset(w http.ResponseWriter, r *http.Request) {
 
 	ctx := context.Background()
 
-	req := struct {
-		Ticker string `json:"ticker"`
-	}{Ticker: ticker}
+	req := DeleteAssetRequest{Ticker: ticker}
 
-	if err := validateRequest(deleteAssetSchema, req); err != nil {
-		rw.WriteError(http.StatusBadRequest, err.Error())
+	if err := validate.Struct(req); err != nil {
+		rw.WriteError(http.StatusBadRequest, fmt.Sprintf("Validation error: %v", err))
 		return
 	}
 
@@ -466,6 +397,10 @@ func (h *Handler) deleteAsset(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+type GetDividendsRequest struct {
+	Ticker string `json:"ticker" validate:"required,max=64"`
+}
+
 func (h *Handler) getDividends(w http.ResponseWriter, r *http.Request) {
 	rw := NewResponseWriter(w)
 	vars := mux.Vars(r)
@@ -473,12 +408,10 @@ func (h *Handler) getDividends(w http.ResponseWriter, r *http.Request) {
 
 	ctx := context.Background()
 
-	req := struct {
-		Ticker string `json:"ticker"`
-	}{Ticker: ticker}
+	req := GetDividendsRequest{Ticker: ticker}
 
-	if err := validateRequest(getDividendsSchema, req); err != nil {
-		rw.WriteError(http.StatusBadRequest, err.Error())
+	if err := validate.Struct(req); err != nil {
+		rw.WriteError(http.StatusBadRequest, fmt.Sprintf("Validation error: %v", err))
 		return
 	}
 
@@ -494,6 +427,12 @@ func (h *Handler) getDividends(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+type GetBondPaymentsRequest struct {
+	Ticker string `json:"ticker" validate:"required,max=64"`
+	From   string `json:"from,omitempty" validate:"omitempty,date"`
+	Till   string `json:"till,omitempty" validate:"omitempty,date"`
+}
+
 func (h *Handler) getBondPayments(w http.ResponseWriter, r *http.Request) {
 	rw := NewResponseWriter(w)
 	vars := mux.Vars(r)
@@ -504,14 +443,10 @@ func (h *Handler) getBondPayments(w http.ResponseWriter, r *http.Request) {
 
 	ctx := context.Background()
 
-	req := struct {
-		Ticker string `json:"ticker"`
-		From   string `json:"from,omitempty"`
-		Till   string `json:"till,omitempty"`
-	}{Ticker: ticker, From: from, Till: till}
+	req := GetBondPaymentsRequest{Ticker: ticker, From: from, Till: till}
 
-	if err := validateRequest(getBondPaymentsSchema, req); err != nil {
-		rw.WriteError(http.StatusBadRequest, err.Error())
+	if err := validate.Struct(req); err != nil {
+		rw.WriteError(http.StatusBadRequest, fmt.Sprintf("Validation error: %v", err))
 		return
 	}
 
@@ -557,6 +492,11 @@ func (h *Handler) getAnalytics(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+type GetSecurityRequest struct {
+	Ticker string `json:"ticker" validate:"required,max=64"`
+	Type   string `json:"type,omitempty" validate:"omitempty,oneof=STOCK BOND CRYPTO"`
+}
+
 func (h *Handler) getSecurityByTicker(w http.ResponseWriter, r *http.Request) {
 	rw := NewResponseWriter(w)
 	vars := mux.Vars(r)
@@ -573,13 +513,10 @@ func (h *Handler) getSecurityByTicker(w http.ResponseWriter, r *http.Request) {
 
 	ctx := context.Background()
 
-	req := struct {
-		Ticker string `json:"ticker"`
-		Type   string `json:"type,omitempty"`
-	}{Ticker: ticker, Type: assetTypeStr}
+	req := GetSecurityRequest{Ticker: ticker, Type: assetTypeStr}
 
-	if err := validateRequest(getSecuritySchema, req); err != nil {
-		rw.WriteError(http.StatusBadRequest, err.Error())
+	if err := validate.Struct(req); err != nil {
+		rw.WriteError(http.StatusBadRequest, fmt.Sprintf("Validation error: %v", err))
 		return
 	}
 
@@ -595,14 +532,4 @@ func (h *Handler) getSecurityByTicker(w http.ResponseWriter, r *http.Request) {
 		"type":        string(asset.Type),
 		"marketPrice": asset.MarketPrice,
 	})
-}
-
-func validateRequest(schema *jsonschema.Resolved, data interface{}) error {
-	if schema == nil {
-		return nil
-	}
-	if err := schema.Validate(data); err != nil {
-		return fmt.Errorf("validation failed: %w", err)
-	}
-	return nil
 }

@@ -22,21 +22,6 @@ export interface AmortizationPayment {
   facevalue: number;
 }
 
-export interface DividendsResponse {
-  data: {
-    ticker: string;
-    dividends: Dividend[];
-  };
-}
-
-export interface BondPaymentsResponse {
-  data: {
-    ticker: string;
-    couponpayments: CouponPayment[];
-    amortizationpayments: AmortizationPayment[];
-  };
-}
-
 export const portfolioApi = {
   async getPortfolio(): Promise<Portfolio> {
     const response = await fetch(`${API_BASE_URL}/api/v1/portfolio`);
@@ -67,29 +52,14 @@ export const portfolioApi = {
     return data;
   },
 
-   async getSecurities(): Promise<Portfolio> {
-     const response = await fetch(`${API_BASE_URL}/api/v1/securities`);
-     if (!response.ok) {
-       throw new Error(`Failed to fetch securities: ${response.statusText}`);
-     }
-     const securities = await response.json();
-     const totalBalance = securities.reduce((sum: number, s: any) => sum + s.marketPrice * s.quantity, 0);
-     const totalCostBasis = securities.reduce((sum: number, s: any) => sum + s.averagePrice * s.quantity, 0);
-     const totalPnL = totalBalance - totalCostBasis;
-     const totalPnLPercent = totalCostBasis > 0 ? (totalPnL / totalCostBasis) * 100 : 0;
-      return {
-        id: 'default',
-        assets: {
-          moex: securities,
-          binance: [],
-        },
-        totalBalance,
-       totalCostBasis,
-       totalPnL,
-       totalPnLPercent,
-       assetCount: securities.length,
-     };
-   },
+  async getSecurities(): Promise<any[]> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/securities`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch securities: ${response.statusText}`);
+    }
+    // Backend returns raw array, NOT wrapped in data object
+    return await response.json();
+  },
 
   async getCryptoPrice(symbol: string): Promise<number> {
     const response = await fetch(`${API_BASE_URL}/api/v1/crypto/${symbol}`);
@@ -137,30 +107,36 @@ export const portfolioApi = {
     return data.data.success;
   },
 
-  async getDividends(ticker: string): Promise<DividendsResponse> {
+  async getDividends(ticker: string): Promise<{ ticker: string; dividends: Dividend[] }> {
     const response = await fetch(`${API_BASE_URL}/api/v1/dividends/${ticker}`);
     if (!response.ok) {
       throw new Error(`Failed to fetch dividends: ${response.statusText}`);
     }
-    return await response.json();
+    const data = await response.json();
+    return data.data;
   },
 
-   async getBondPayments(ticker: string): Promise<BondPaymentsResponse> {
-     const response = await fetch(`${API_BASE_URL}/api/v1/bond-payments/${ticker}`);
-     if (!response.ok) {
-       throw new Error(`Failed to fetch bond payments: ${response.statusText}`);
-     }
-     return await response.json();
-   },
+  async getBondPayments(ticker: string): Promise<{ ticker: string; couponpayments: CouponPayment[]; amortizationpayments: AmortizationPayment[] }> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/bond-payments/${ticker}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch bond payments: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data;
+  },
 
-    async searchTickers(query: string): Promise<{ tickers: { ticker: string; name: string; type: string }[] }> {
-      const response = await fetch(`${API_BASE_URL}/api/v1/securities?query=${encodeURIComponent(query)}`);
-      if (!response.ok) {
+  async searchTickers(query: string): Promise<
+{ tickers: { ticker: string; name: string; type: string }[] }> {
+    const response = await fetch(
+`${API_BASE_URL}/api/v1/securities?query=${encodeURIComponent(query)}`
+);      if (!response.ok) {
         throw new Error(`Failed to search tickers: ${response.statusText}`);
       }
       const data = await response.json();
+      // MOEX returns raw array, not wrapped in data
+      const tickersList = data.data?.data || data.data || data;
       return {
-        tickers: data.tickers.map((t: { ticker: string; name: string; type: string }) => ({
+        tickers: tickersList.map((t: { ticker: string; name: string; type: string }) => ({
           ticker: t.ticker,
           name: t.name,
           type: t.type || 'STOCK',

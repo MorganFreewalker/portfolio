@@ -12,14 +12,30 @@
 # Error details
 
 ```
-Test timeout of 30000ms exceeded.
-```
+Error: expect(locator).toBeHidden() failed
 
-```
-Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+Locator:  getByText(/Loading portfolio/i)
+Expected: hidden
+Received: visible
+Timeout:  10000ms
+
 Call log:
-  - navigating to "http://localhost:3000/", waiting until "load"
+  - Expect "toBeHidden" with timeout 10000ms
+  - waiting for getByText(/Loading portfolio/i)
+    14 × locator resolved to <p class="MuiTypography-root MuiTypography-body1 css-1t8pbu5">Loading portfolio...</p>
+       - unexpected value "visible"
 
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - button "Русский" [ref=e5] [cursor=pointer]:
+      - img [ref=e6]
+    - paragraph [ref=e9]: Loading portfolio...
+  - alert [ref=e10]
 ```
 
 # Test source
@@ -29,10 +45,10 @@ Call log:
   2  | 
   3  | test.describe('Portfolio Dashboard', () => {
   4  |   test('should load dashboard with portfolio data', async ({ page }) => {
-> 5  |     await page.goto('/');
-     |                ^ Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+  5  |     await page.goto('/');
   6  |     
-  7  |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });
+> 7  |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });
+     |                                                        ^ Error: expect(locator).toBeHidden() failed
   8  |     
   9  |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();
   10 |   });

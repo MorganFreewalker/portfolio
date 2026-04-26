@@ -1,0 +1,207 @@
+
+Running 7 tests using 1 worker
+
+[1A[2K[1/7] [chromium] › src/e2e/dashboard.spec.ts:4:3 › Portfolio Dashboard › should load dashboard with portfolio data
+[1A[2K  1) [chromium] › src/e2e/dashboard.spec.ts:4:3 › Portfolio Dashboard › should load dashboard with portfolio data 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      3 | test.describe('Portfolio Dashboard', () => {
+      4 |   test('should load dashboard with portfolio data', async ({ page }) => {
+    > 5 |     await page.goto('/');
+        |                ^
+      6 |     
+      7 |     await expect(page.getByText(/Loading portfolio/i)).toBeHidden({ timeout: 10000 });
+      8 |     
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:5:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Dashbo-3a44a-shboard-with-portfolio-data-chromium/error-context.md
+
+
+[1A[2K[2/7] [chromium] › src/e2e/dashboard.spec.ts:12:3 › Portfolio Dashboard › should display portfolio summary stats
+[1A[2K  2) [chromium] › src/e2e/dashboard.spec.ts:12:3 › Portfolio Dashboard › should display portfolio summary stats 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      11 |
+      12 |   test('should display portfolio summary stats', async ({ page }) => {
+    > 13 |     await page.goto('/');
+         |                ^
+      14 |     
+      15 |     await expect(page.getByRole('heading', { name: 'Portfolio Dashboard' })).toBeVisible();
+      16 |     
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:13:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Dashbo-78fb9-lay-portfolio-summary-stats-chromium/error-context.md
+
+
+[1A[2K[3/7] [chromium] › src/e2e/dashboard.spec.ts:22:3 › Portfolio Dashboard › should display asset allocation chart
+[1A[2K  3) [chromium] › src/e2e/dashboard.spec.ts:22:3 › Portfolio Dashboard › should display asset allocation chart 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      21 |
+      22 |   test('should display asset allocation chart', async ({ page }) => {
+    > 23 |     await page.goto('/');
+         |                ^
+      24 |     
+      25 |     await expect(page.getByRole('heading', { name: 'Asset Allocation' })).toBeVisible();
+      26 |     
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:23:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Dashbo-5aa52-play-asset-allocation-chart-chromium/error-context.md
+
+
+[1A[2K[4/7] [chromium] › src/e2e/dashboard.spec.ts:33:3 › Portfolio Dashboard › should display projected returns chart
+[1A[2K  4) [chromium] › src/e2e/dashboard.spec.ts:33:3 › Portfolio Dashboard › should display projected returns chart 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      32 |
+      33 |   test('should display projected returns chart', async ({ page }) => {
+    > 34 |     await page.goto('/');
+         |                ^
+      35 |     
+      36 |     await expect(page.getByRole('heading', { name: 'Projected Returns (Based on 7% Annual Growth)' })).toBeVisible();
+      37 |   });
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:34:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Dashbo-d9989-lay-projected-returns-chart-chromium/error-context.md
+
+
+[1A[2K[5/7] [chromium] › src/e2e/dashboard.spec.ts:39:3 › Portfolio Dashboard › should display asset table with 5 assets
+[1A[2K  5) [chromium] › src/e2e/dashboard.spec.ts:39:3 › Portfolio Dashboard › should display asset table with 5 assets 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      38 |
+      39 |   test('should display asset table with 5 assets', async ({ page }) => {
+    > 40 |     await page.goto('/');
+         |                ^
+      41 |     
+      42 |     await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible();
+      43 |     
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:40:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Dashbo-e1083-y-asset-table-with-5-assets-chromium/error-context.md
+
+
+[1A[2K[6/7] [chromium] › src/e2e/dashboard.spec.ts:51:3 › Portfolio Dashboard › should show sync button
+[1A[2K  6) [chromium] › src/e2e/dashboard.spec.ts:51:3 › Portfolio Dashboard › should show sync button ───
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      50 |
+      51 |   test('should show sync button', async ({ page }) => {
+    > 52 |     await page.goto('/');
+         |                ^
+      53 |     
+      54 |     const syncButton = page.getByRole('button', { name: /sync/i });
+      55 |     await expect(syncButton).toBeVisible();
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:52:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Dashboard-should-show-sync-button-chromium/error-context.md
+
+
+[1A[2K[7/7] [chromium] › src/e2e/dashboard.spec.ts:60:3 › Portfolio Sync › should sync assets when sync button clicked
+[1A[2K  7) [chromium] › src/e2e/dashboard.spec.ts:60:3 › Portfolio Sync › should sync assets when sync button clicked 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+    [2m  - navigating to "http://localhost:3000/", waiting until "load"[22m
+
+
+      59 | test.describe('Portfolio Sync', () => {
+      60 |   test('should sync assets when sync button clicked', async ({ page }) => {
+    > 61 |     await page.goto('/');
+         |                ^
+      62 |     
+      63 |     const syncButton = page.getByRole('button', { name: /sync/i });
+      64 |     
+        at /home/d3x73r/workspace/my/portfolio/portfolio-frontend/src/e2e/dashboard.spec.ts:61:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-Portfolio-Sync-s-1175b-ts-when-sync-button-clicked-chromium/error-context.md
+
+
+[1A[2K  7 failed
+    [chromium] › src/e2e/dashboard.spec.ts:4:3 › Portfolio Dashboard › should load dashboard with portfolio data 
+    [chromium] › src/e2e/dashboard.spec.ts:12:3 › Portfolio Dashboard › should display portfolio summary stats 
+    [chromium] › src/e2e/dashboard.spec.ts:22:3 › Portfolio Dashboard › should display asset allocation chart 
+    [chromium] › src/e2e/dashboard.spec.ts:33:3 › Portfolio Dashboard › should display projected returns chart 
+    [chromium] › src/e2e/dashboard.spec.ts:39:3 › Portfolio Dashboard › should display asset table with 5 assets 
+    [chromium] › src/e2e/dashboard.spec.ts:51:3 › Portfolio Dashboard › should show sync button ────
+    [chromium] › src/e2e/dashboard.spec.ts:60:3 › Portfolio Sync › should sync assets when sync button clicked 
