@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: portfolio-backend:latest
+          image: harbor.local/apps/portfolio-backend:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: DATABASE_URL
